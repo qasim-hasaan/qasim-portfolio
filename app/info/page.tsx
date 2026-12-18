@@ -122,7 +122,7 @@ export default function Info() {
               <span className="when mono">{r.year}</span>
               <span className="note mono">
                 <Zoomable
-                  className="zoom-text"
+                  className="zoom-cert"
                   src={r.image.src}
                   alt={`${r.title}: ${r.detail}, ${r.issuer}, ${r.year}`}
                   width={r.image.width}
@@ -130,7 +130,8 @@ export default function Info() {
                   caption={`${r.title} — ${r.detail}, ${r.year}`}
                   label={`View certificate: ${r.detail}`}
                 >
-                  View certificate ↗
+                  <Image src={r.image.src} alt="" width={r.image.width} height={r.image.height} sizes="180px" />
+                  <span>View certificate ↗</span>
                 </Zoomable>
               </span>
             </li>

@@ -1277,6 +1277,41 @@ button {
 .zoom.zoom-text::after {
   display: none;
 }
+/* certificate: a small tilted print beside its "View certificate" link; both open the viewer */
+.zoom.zoom-cert {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s4);
+  width: auto;
+  margin-top: var(--s2);
+}
+.zoom.zoom-cert::after {
+  display: none;
+}
+.zoom-cert img {
+  width: 180px;
+  height: auto;
+  padding: 6px;
+  background: #fcfbf7;
+  box-shadow:
+    0 0 0 1px rgb(var(--shadow) / 0.06),
+    0 10px 24px -12px rgb(var(--shadow) / 0.4);
+  transform: rotate(var(--r, -1.5deg));
+  transition: transform var(--t-micro) var(--ease);
+}
+.rows li:nth-child(even) .zoom-cert img {
+  --r: 1.5deg;
+}
+.zoom-cert:hover img,
+.zoom-cert:focus-visible img {
+  transform: rotate(0deg) scale(1.03);
+}
+.zoom-cert span {
+  transition: color var(--t-micro) var(--ease);
+}
+.zoom-cert:hover span {
+  color: var(--accent);
+}
 .lightbox {
   max-width: min(96vw, 1600px);
   max-height: 94vh;
