@@ -173,7 +173,7 @@ export function PrintStack({ prints }: { prints: Print[] }) {
                   alt=""
                   width={p.image.width}
                   height={p.image.height}
-                  sizes={p.portrait ? "(max-width: 600px) 40vw, 12vw" : "(max-width: 600px) 80vw, (max-width: 1200px) 40vw, 26vw"}
+                  sizes={p.portrait ? "(max-width: 600px) 40vw, 16vw" : "(max-width: 600px) 80vw, (max-width: 1200px) 40vw, 26vw"}
                   // every print is visible in the hero, so none is lazy; only the top one is high priority
                   {...(i === 0 ? { priority: true } : { loading: "eager" as const })}
                   draggable={false}

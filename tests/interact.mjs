@@ -90,7 +90,8 @@ await p.getByRole("link", { name: "Contact" }).click();
 await p.waitForTimeout(1200);
 assert.ok(await p.locator("#contact-title").isVisible());
 await p.getByRole("button", { name: "Copy email" }).click();
-assert.match(await p.locator(".copy-btn").textContent(), /Copied/);
+// the label changes after the async clipboard write, so wait for it
+await p.locator(".copy-btn", { hasText: "Copied" }).waitFor({ timeout: 2000 });
 assert.equal(await p.evaluate(() => navigator.clipboard.readText()), "qasimhasaan1@gmail.com");
 console.log("ok  contact anchor scrolls to the footer; copy email works");
 

@@ -571,8 +571,8 @@ button {
   -webkit-user-select: none;
 }
 .print.portrait {
-  /* same height as a landscape print: 3:4 image at 0.44 of the width */
-  width: calc(var(--pw) * 0.44);
+  /* a little taller than a landscape print: 3:4 image at 0.5 of the width */
+  width: calc(var(--pw) * 0.5);
 }
 .print.top {
   touch-action: pan-y;
