@@ -1,17 +1,17 @@
-# Qasim Hasaan — Selected Works
+# Qasim Hasaan — Portfolio
 
 Personal portfolio of Qasim Hasaan, Information Technology student at Siam University, Bangkok.
 
-An editorial, mostly typographic site: an oversized name with a stack of draggable project prints, a typographic project index with a cursor-following preview, case studies with their own palette (dark for Carbon Customs, paper for StudySpot, warm for PawPal), and an Info page.
+An editorial archive: an oversized name beside a deck of photographic prints (counter, previous/next, swipe and arrow keys), a project index with a preview that stays inside the viewport, a visual Work collection, case studies with their own palette (dark for Carbon Customs, paper for StudySpot, warm for PawPal) and enlargeable screenshots, and an Info page.
 
 ## Stack
 
 | | |
 | --- | --- |
 | Framework | Next.js 16 (App Router, every route prerendered), React 19, TypeScript |
-| Styling | One hand-written stylesheet, `app/globals.css`; no UI library |
+| Styling | One hand-written stylesheet, `app/globals.css`: tokens (palette, spacing scale, type scale, motion), a 4 / 8 / 12-column grid at 0 / 600 / 1024px, no UI library |
 | Fonts | Archivo, Instrument Serif, IBM Plex Mono through `next/font` (self-hosted at build, SIL OFL) |
-| Motion | CSS transitions plus a small IntersectionObserver (`components/Motion.tsx`); no animation library. Everything is visible without JS and under reduced motion |
+| Motion | CSS with one easing, `cubic-bezier(0.22, 1, 0.36, 1)`, plus a small IntersectionObserver (`components/Motion.tsx`); no animation library. Nothing is hidden without JS, and reduced motion turns movement off |
 | Images | `next/image` (AVIF/WebP, responsive sizes) |
 | Hosting | Vercel |
 
@@ -31,28 +31,28 @@ Browser checks (use an installed Microsoft Edge through `playwright-core`), agai
 
 ```bash
 npm run build && npx next start -p 3100
-node tests/interact.mjs http://localhost:3100            # drag, next print, click, hover preview, keyboard, axe, LCP/CLS
-node tests/shots.mjs http://localhost:3100 tests/shots 360,390,768,1440   # screenshots, console errors, failed requests, overflow
+node tests/interact.mjs http://localhost:3100   # print stack, preview, nav, contact, copy email, viewers, history, 404, axe, LCP/CLS
+node tests/shots.mjs http://localhost:3100 tests/shots 320,390,768,1280x720,1440   # screenshots, console errors, failed requests, overflow
 ```
 
 ## Structure
 
 ```
 app/                  routes: / (home), /work, /work/[slug], /info, sitemap, robots, icon, Open Graph image
-components/           SiteHeader, Contact (footer), PrintStack, ProjectIndex, Clock, Motion
+components/           SiteHeader, Nav, Contact (footer), CopyEmail, PrintStack, ProjectIndex, Zoomable (image viewer), Clock, Motion
 content/projects.ts   every project: copy, facts, links, screenshots, section layout
 content/profile.ts    name, email, links, education, experience, skills, recognition
 public/work/<slug>/   project screenshots
-public/info/          portrait
+public/info/          portrait and certificates
 tests/                browser checks
 ```
 
 ## Updating content
 
-- **New project:** add an entry to `projects` in `content/projects.ts` and put its screenshots in `public/work/<slug>/`. The home index, `/work`, the case-study route, the next-project link and the sitemap pick it up. A case study is a list of sections: `text`, `list`, `images` (`wide`, `pair`, `phones`), `figures` and `flow`. Without a `cover` image the project is shown typographically.
+- **New project:** add an entry to `projects` in `content/projects.ts` and put its screenshots in `public/work/<slug>/`. The home index, `/work`, the case-study route, the next-project link and the sitemap pick it up. Give `year` only when it is known; `context` names the institution or setting. `feature` picks the images for `/work` (one wide screenshot, two interface details, or phone screens). A case study is a list of sections: `text`, `list`, `images` (`wide`, `pair`, `phones`, `strip`), `figures` and `flow`; `tech` is shown after the section labelled "My role".
 - **New certificate or award:** add it to `recognition` in `content/profile.ts` with its image in `public/info/certificates/`. Only add what a document supports.
-- **New skill:** add it to a group in `skills`; `projects` links it to case studies by slug.
-- **Home prints:** the `prints` list at the top of `app/page.tsx`; the last one starts on top.
+- **New skill:** add it to a group in `skills`; `projects` links it to case studies by slug, otherwise `source` says where it comes from (coursework, this site).
+- **Home prints:** the `prints` list at the top of `app/page.tsx`; the first one starts on top. Mark a portrait with `portrait: true`.
 
 ## Deploy
 
@@ -60,7 +60,7 @@ Pushes to `main` deploy to production through the Vercel Git integration; other 
 
 ## Content and privacy
 
-- Every claim on the site comes from Qasim's CV, certificates, his repositories or his own description. Projects are labelled for what they are (concept business, working prototype, unbuilt research).
+- Every claim on the site comes from Qasim's CV, certificates, his repositories or his own description. Where they disagree the site says less: the degree is given as "Information Technology, Siam University" because the CV and Qasim's own wording differ on the designation. Projects are labelled for what they are (concept business, working prototype, unbuilt research).
 - No CV, phone number or address is in this repository. Certificates are shown as web copies in `public/info/certificates/`, published at Qasim's request.
 
 ## Credits

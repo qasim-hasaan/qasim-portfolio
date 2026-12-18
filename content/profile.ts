@@ -2,27 +2,28 @@
 
 export const profile = {
   name: "Qasim Hasaan",
-  shortName: "Qasim",
+  fullName: "Qasim Ahmad Hasaan",
   role: "IT student & creative developer",
   location: "Bangkok, Thailand",
   timeZone: "Asia/Bangkok",
   email: "qasimhasaan1@gmail.com",
-  fullName: "Qasim Ahmad Hasaan",
+  // primary professional links first; Instagram is a secondary, personal one
   links: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/qasim-h-55a774424/" },
     { label: "GitHub", href: "https://github.com/qasim-hasaan" },
     { label: "Instagram", href: "https://www.instagram.com/zantder_hasaan/" },
   ],
   description:
-    "Qasim Hasaan is an Information Technology student at Siam University in Bangkok, building websites and applications. Open to internships.",
+    "Qasim Hasaan is an Information Technology student at Siam University in Bangkok who builds websites and applications. Open to IT internships.",
 };
 
 export const education = [
   {
-    title: "BSc in Information Technology",
+    // CV says "Bachelor of Information Technology", Qasim said "BSc IT": unconfirmed, so no designation
+    title: "Information Technology",
     place: "Siam University, Bangkok",
-    period: "Jan 2024 — Dec 2027 (expected)",
-    note: "GPA 3.71. Starting my fourth year in January 2027.",
+    period: "2024 — 2027 (expected)",
+    note: "GPA 3.71",
   },
   {
     title: "General Educational Development (GED)",
@@ -53,43 +54,51 @@ export const experience = [
   },
 ];
 
-// `projects` are slugs from content/projects.ts, linked from the capabilities list.
-export const skills: { group: string; note: string; items: { name: string; projects?: string[] }[] }[] = [
+// `projects` are slugs from content/projects.ts; `source` says where a skill
+// comes from when it is not (yet) part of a published project.
+export type Skill = { name: string; projects?: string[]; source?: string };
+export const skills: { group: string; items: Skill[] }[] = [
   {
-    group: "Used in projects",
-    note: "Shipped in work you can open",
+    group: "Frontend development",
+    items: [
+      { name: "HTML & CSS", projects: ["carbon-customs", "studyspot"] },
+      { name: "React", projects: ["carbon-customs"] },
+      { name: "three.js / WebGL", projects: ["carbon-customs"] },
+      { name: "Next.js", source: "this site" },
+    ],
+  },
+  {
+    group: "Backend & databases",
+    items: [
+      { name: "SQL & PostgreSQL", projects: ["carbon-customs", "studyspot"] },
+      { name: "API on Vercel Functions, zod validation", projects: ["carbon-customs"] },
+      { name: "Supabase Auth & row-level security", projects: ["studyspot"] },
+    ],
+  },
+  {
+    group: "Programming languages",
     items: [
       { name: "TypeScript & JavaScript", projects: ["carbon-customs", "studyspot"] },
-      { name: "React", projects: ["carbon-customs"] },
-      { name: "HTML & CSS", projects: ["carbon-customs", "studyspot"] },
-      { name: "SQL & Postgres", projects: ["carbon-customs", "studyspot"] },
-      { name: "Supabase & row-level security", projects: ["studyspot"] },
-      { name: "three.js / WebGL", projects: ["carbon-customs"] },
-      { name: "Testing with node:test & Playwright", projects: ["carbon-customs", "studyspot"] },
-      { name: "Git, GitHub & Vercel", projects: ["carbon-customs", "studyspot"] },
-      { name: "User research & personas", projects: ["pawpal"] },
-      { name: "Mobile UI mockups & design systems", projects: ["pawpal"] },
+      { name: "Python, object-oriented programming", source: "coursework" },
+      { name: "C#", source: "coursework" },
     ],
   },
   {
-    group: "Coursework & training",
-    note: "Learned at university and on my own",
+    group: "Design & prototyping",
     items: [
-      { name: "Python & object-oriented programming" },
-      { name: "C# in Visual Studio" },
-      { name: "Networking fundamentals" },
-      { name: "Docker" },
+      { name: "User research & personas", projects: ["pawpal"] },
+      { name: "Design systems & mobile mockups", projects: ["pawpal"] },
+      { name: "Video editing & computer-aided design", source: "earlier work" },
     ],
   },
   {
-    group: "Creative",
-    note: "Where the visual side comes from",
-    items: [{ name: "Video editing" }, { name: "Visual communication & UI/UX principles" }, { name: "Computer-aided design" }],
-  },
-  {
-    group: "Exploring",
-    note: "Currently learning",
-    items: [{ name: "AI-assisted development with Claude Code", projects: ["carbon-customs"] }, { name: "Next.js (this site)" }],
+    group: "Development tools",
+    items: [
+      { name: "Git, GitHub & Vercel", projects: ["carbon-customs", "studyspot"] },
+      { name: "Testing: node:test, Playwright, axe", projects: ["carbon-customs", "studyspot"] },
+      { name: "Claude Code (AI-assisted development)", projects: ["carbon-customs"] },
+      { name: "Docker, networking fundamentals", source: "coursework" },
+    ],
   },
 ];
 
@@ -99,7 +108,6 @@ export const recognition = [
     detail: "Organizer, International Cultural Night",
     issuer: "Siam University International College",
     year: "2024",
-    category: "Involvement",
     image: { src: "/info/certificates/suicsc-cultural-night-2024.webp", width: 1500, height: 1049 },
   },
   {
@@ -107,7 +115,7 @@ export const recognition = [
     detail: "Story writing contest",
     issuer: "Language Center, International College, Siam University",
     year: "2024",
-    category: "Writing",
     image: { src: "/info/certificates/lcic-story-writing-2024.webp", width: 1273, height: 898 },
   },
 ];
+

@@ -1,5 +1,5 @@
 // All project copy lives here. Add a project by appending to `projects`;
-// the index, case-study route, sitemap and home print stack pick it up.
+// the home index, the work page, the case-study route and the sitemap pick it up.
 
 export type Shot = { src: string; alt: string; width: number; height: number; caption?: string };
 
@@ -13,62 +13,84 @@ export type Section =
 export type Project = {
   slug: string;
   title: string;
-  category: string;
-  year: string;
-  type: string; // honest classification: concept, prototype, team project...
+  discipline: string;
+  type: string; // honest classification
   status: string;
-  role?: string;
-  summary: string;
+  year?: string; // only when verified
+  context?: string; // institution or setting
+  role: string;
+  summary: string; // one or two sentences, used everywhere
   theme: "dark" | "paper" | "warm";
-  stack: string[];
+  tech: { group: string; items: string[] }[];
   links: { label: string; href: string }[];
-  cover?: Shot; // projects without real imagery stay typographic
+  cover: Shot;
+  feature: Shot[]; // images for the work page
   sections: Section[];
 };
 
-const cc = (name: string, alt: string, caption?: string): Shot => ({
-  src: `/work/carbon-customs/${name}.webp`,
+const desktop = (dir: string, name: string, alt: string, caption?: string, w = 1600, h = 1000): Shot => ({
+  src: `/work/${dir}/${name}.webp`,
   alt,
   caption,
-  ...(name.endsWith("-m") ? { width: 600, height: 1298 } : { width: 1600, height: 1000 }),
+  width: w,
+  height: h,
 });
-const pp = (name: string, alt: string, caption?: string): Shot => ({ src: `/work/pawpal/${name}.webp`, alt, caption, width: 780, height: 1688 });
+const phone = (dir: string, name: string, alt: string, caption?: string): Shot =>
+  dir === "pawpal"
+    ? { src: `/work/pawpal/${name}.webp`, alt, caption, width: 780, height: 1688 }
+    : { src: `/work/${dir}/${name}.webp`, alt, caption, width: 600, height: 1298 };
 
-const ss = (name: string, alt: string, caption?: string): Shot => ({
-  src: `/work/studyspot/${name}.webp`,
-  alt,
-  caption,
-  ...(name.endsWith("-m") ? { width: 600, height: 1298 } : { width: 1600, height: 1000 }),
-});
+const ccHome = desktop("carbon-customs", "home", "Carbon Customs homepage: a real-time render of a red Ferrari 458 behind the headline Engineered Obsession", undefined, 2880, 1800);
+const ccConfig = desktop("carbon-customs", "configurator", "Customization studio: the 3D Ferrari 458 with exterior colour, paint finish and carbon-fibre part options", "Studio — real-time 3D configurator: paint, finish, wheels, interior");
+const ssHome = desktop("studyspot", "home", "StudySpot homepage: the headline Find a seat before you leave the lecture hall, a search box and a live campus map of open seats", undefined, 2880, 1800);
+const ssList = desktop("studyspot", "home-2", "Study spaces list with type, open seats, Wi-Fi and outlet filters and cards with seat plans", "Study spaces — filters, sort and seat plans");
+const ssDetail = desktop("studyspot", "space-2", "Space details: live seats, today's hours, noise level, facilities and directions beside the booking panel", "Space page — live seats, hours, facilities and the booking panel");
+const ppToday = phone("pawpal", "a1-today", "Today screen: Milo's day with a vertical timeline of care tasks, the morning walk up next", "Today");
+const ppWellness = phone("pawpal", "d1-wellness-overview", "Wellness overview with a 30-day weight trend and recent signals", "Wellness");
+const ppBooking = phone("pawpal", "f4-appointment", "Choosing a date and time for a bath and brush appointment", "Booking");
+const ppRoutine = phone("pawpal", "b5-routine", "Onboarding step three: a suggested starter routine and an option to enable gentle reminders", "Starter routine");
 
 export const projects: Project[] = [
   {
     slug: "carbon-customs",
     title: "Carbon Customs",
-    category: "Creative development",
+    discipline: "Full-stack & creative development",
+    type: "Personal project",
+    status: "Live platform for a concept automotive business",
     year: "2026",
-    type: "Personal project · concept business",
-    status: "Live, deployed from GitHub",
+    role: "Design and development, solo, with Claude Code",
     summary:
       "A showroom, workshop booking and staff platform for an invented automotive business, with a real-time 3D configurator and a working backend.",
     theme: "dark",
-    stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "three.js", "GSAP", "Postgres (Neon)", "Vercel Functions", "Vercel Blob", "zod", "Playwright"],
+    tech: [
+      { group: "Front end", items: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "three.js", "GSAP"] },
+      { group: "Back end & data", items: ["Vercel Functions", "Postgres (Neon)", "Vercel Blob", "zod"] },
+      { group: "Testing", items: ["node:test", "PGlite", "Playwright", "axe"] },
+    ],
     links: [
       { label: "Live site", href: "https://carbon-customs-iota.vercel.app" },
       { label: "Repository", href: "https://github.com/qasim-hasaan/carbon-customs" },
     ],
-    cover: cc("home", "Carbon Customs homepage: a real-time render of a red Ferrari 458 behind the headline Engineered Obsession"),
+    cover: ccHome,
+    feature: [ccHome],
     sections: [
       {
         kind: "text",
-        label: "Overview",
+        label: "Objective",
         title: "The business is fictional. The platform is not.",
         body: [
           "Carbon Customs is a concept vehicle showroom and workshop. The company, its people and its prices are invented, and the site says so. What sits behind the pages is real: inquiries, service bookings and custom-build requests are validated, stored in Postgres and handled by staff in a protected admin.",
           "It covers both sides of web development: a cinematic, image-led front end, and the less visible work of data, permissions and tests behind it.",
         ],
       },
-      { kind: "images", layout: "wide", shots: [cc("configurator", "Customization studio: the 3D Ferrari 458 with exterior colour, paint finish and carbon-fibre part options", "Studio — real-time 3D configurator: paint, finish, wheels, interior")] },
+      {
+        kind: "text",
+        label: "My role",
+        body: [
+          "I built Carbon Customs on my own: design, front end, API, database, tests and deployment, working with Claude Code as an AI pair programmer. The repository’s CLAUDE.md is the working brief: content rules, design tokens, image and motion conventions, and the checks that must pass before a change is done.",
+        ],
+      },
+      { kind: "images", layout: "wide", shots: [ccConfig] },
       {
         kind: "list",
         label: "What is built",
@@ -80,10 +102,17 @@ export const projects: Project[] = [
           { term: "Roles", text: "Super administrator, administrator, sales and workshop. The server checks the permission on every request and scopes what sales and workshop staff can see." },
         ],
       },
-      { kind: "images", layout: "pair", shots: [cc("showroom", "Showroom page headed The Collection, with a spotlighted Lamborghini Huracán", "Showroom"), cc("book", "Book a service: a checklist of workshop services with descriptions", "Booking")] },
+      {
+        kind: "images",
+        layout: "pair",
+        shots: [
+          desktop("carbon-customs", "showroom", "Showroom page headed The Collection, with a spotlighted Lamborghini Huracán", "Showroom"),
+          desktop("carbon-customs", "book", "Book a service: a checklist of workshop services with descriptions", "Booking"),
+        ],
+      },
       {
         kind: "flow",
-        label: "Architecture",
+        label: "Technical implementation",
         title: "One function, one database, no servers to look after.",
         steps: [
           { name: "Browser", detail: "React SPA, routes lazy-loaded; three.js only loads when the visitor asks for 3D" },
@@ -94,7 +123,7 @@ export const projects: Project[] = [
       },
       {
         kind: "list",
-        label: "Problems worth solving",
+        label: "Challenges & solutions",
         items: [
           { term: "A model without UVs", text: "The car model had no usable texture coordinates, so carbon fibre and leather are projected onto it in the shader (triplanar mapping). It also had no brake calipers; those are generated in code." },
           { term: "Weight", text: "three.js and the model are about 700 KB. The page shows a rendered poster first and only loads the viewer after a click, keeping it off the initial bundle." },
@@ -102,34 +131,52 @@ export const projects: Project[] = [
           { term: "Honesty", text: "Every form says the business is a concept and nothing is sold. Sample inventory is labelled, external photos are credited on a credits page." },
         ],
       },
-      { kind: "images", layout: "phones", shots: [cc("home-m", "Carbon Customs homepage on a phone"), cc("showroom-m", "Carbon Customs showroom on a phone")] },
+      {
+        kind: "images",
+        layout: "phones",
+        shots: [phone("carbon-customs", "home-m", "Carbon Customs homepage on a phone", "Home on a phone"), phone("carbon-customs", "showroom-m", "Carbon Customs showroom on a phone", "Showroom on a phone")],
+      },
       {
         kind: "text",
-        label: "How it was made",
+        label: "Result",
         body: [
-          "I built Carbon Customs with Claude Code as an AI pair programmer. The repository's CLAUDE.md is the working brief: content rules, design tokens, image and motion conventions, and the commands that must pass before a change is done.",
-          "It is checked by type checks, linting, logic and API tests on an in-memory database, and browser tests with axe accessibility checks on every route. GitHub Actions runs them on every pull request.",
+          "The site is live and deploys from GitHub. Every pull request runs type checks, linting, logic and API tests against an in-memory database, and browser tests with axe accessibility checks on every route.",
         ],
       },
-      { kind: "images", layout: "wide", shots: [cc("workshop", "Workshop page with a large headline beside a photo of service bays", "Workshop — editorial layout with credited photography")] },
+      { kind: "images", layout: "wide", shots: [desktop("carbon-customs", "workshop", "Workshop page with a large headline beside a photo of service bays", "Workshop — editorial layout with credited photography")] },
+      {
+        kind: "list",
+        label: "What I learned",
+        items: [
+          { term: "Load heavy things on demand", text: "A poster and a button cost almost nothing; a 3D engine on first load costs everyone, including people who never open it." },
+          { term: "Write the rules down", text: "Conventions written in CLAUDE.md give every AI-assisted change the same starting point." },
+          { term: "Test against the real thing", text: "The API tests run on a real Postgres engine, so they exercise the same SQL the live site runs." },
+        ],
+      },
     ],
   },
   {
     slug: "studyspot",
     title: "StudySpot",
-    category: "Application development",
-    year: "2026",
+    discipline: "Application development",
     type: "Working prototype",
-    status: "Live in demo mode",
+    status: "Live demo",
+    year: "2026",
+    role: "Design and development, solo",
     summary:
-      "Find a free study seat on campus before walking there, and book it. Live seat counts, 90-minute bookings with a QR pass, and a staff portal.",
+      "Find a free study seat on campus before walking there, and book it: live seat counts, 90-minute bookings with a QR pass, and a staff portal.",
     theme: "paper",
-    stack: ["HTML", "CSS", "JavaScript modules", "Vite", "Supabase", "Postgres + RLS", "Realtime", "node:test"],
+    tech: [
+      { group: "Front end", items: ["HTML", "CSS", "JavaScript modules", "Vite"] },
+      { group: "Data & accounts", items: ["Supabase Auth", "Postgres", "Row-level security", "Realtime"] },
+      { group: "Other", items: ["qrcode", "node:test", "Vercel (CSP headers)"] },
+    ],
     links: [
       { label: "Live demo", href: "https://studyspot-app-seven.vercel.app" },
       { label: "Repository", href: "https://github.com/qasim-hasaan/StudySpot-App" },
     ],
-    cover: ss("home", "StudySpot homepage: the headline Find a seat before you leave the lecture hall, a search box and a live campus map of open seats"),
+    cover: ssHome,
+    feature: [ssList, ssDetail],
     sections: [
       {
         kind: "text",
@@ -137,10 +184,17 @@ export const projects: Project[] = [
         title: "Walking from library to library, looking for a desk.",
         body: [
           "At busy times students wander between study spaces hoping one has room, and the people who run those spaces have no simple way to say “we’re full” or “the atrium has space”.",
-          "StudySpot puts a live open-seat count on every space, lets students book a seat ahead, and gives staff a quick way to keep the numbers honest. It was built against user stories on a Trello board: accounts, search, staff seat updates, then booking and the staff portal.",
+          "StudySpot puts a live open-seat count on every space, lets students book a seat ahead, and gives staff a quick way to keep the numbers honest.",
         ],
       },
-      { kind: "images", layout: "pair", shots: [ss("home-2", "Study spaces list with type, open seats, Wi-Fi and outlet filters and cards with seat plans", "Filters, sort and seat plans"), ss("space", "A space page with photo and the Book a seat panel with day and time choices", "Day and 90-minute slot picker")] },
+      {
+        kind: "text",
+        label: "My role",
+        body: [
+          "I built StudySpot on my own: the pages, the Supabase schema and security rules, the booking logic and its tests. The work was planned as user stories on a Trello board: accounts, search and staff seat updates first, then booking and the staff portal.",
+        ],
+      },
+      { kind: "images", layout: "pair", shots: [ssList, desktop("studyspot", "space", "A space page with photo and the Book a seat panel with day and time choices", "Day and 90-minute slot picker")] },
       {
         kind: "flow",
         label: "Booking flow",
@@ -153,7 +207,7 @@ export const projects: Project[] = [
       },
       {
         kind: "list",
-        label: "Technical notes",
+        label: "Technical implementation",
         items: [
           { term: "No framework", text: "Plain HTML, CSS and JavaScript modules, one script per page, built by Vite as a multi-page site." },
           { term: "Security in the database", text: "Every sign-up is a student. Supabase row-level security refuses student writes to seat counts and spaces; only SQL can make an account staff." },
@@ -162,31 +216,43 @@ export const projects: Project[] = [
           { term: "Headers", text: "A strict Content-Security-Policy and anti-framing headers on Vercel." },
         ],
       },
-      { kind: "images", layout: "phones", shots: [ss("home-m", "StudySpot homepage on a phone"), ss("space-m", "A StudySpot space page on a phone")] },
+      { kind: "images", layout: "phones", shots: [phone("studyspot", "home-m", "StudySpot homepage on a phone", "Home on a phone"), phone("studyspot", "space-m", "A StudySpot space page on a phone", "Space page on a phone")] },
       {
         kind: "text",
-        label: "Status",
+        label: "Result",
         title: "A prototype, described as one.",
         body: [
           "The live site runs in demo mode: the bookings tables have not been set up on its database, so bookings stay in that browser and slot availability is simulated. The campuses, spaces and hours are made up, and seat counts are entered by staff rather than measured by sensors.",
           "The next step is running the bookings migration on the live database, so passes and staff changes are shared between users.",
         ],
       },
-      { kind: "images", layout: "wide", shots: [ss("space-2", "Space details: live seats, today's hours, noise level, facilities and directions beside the booking panel", "Live seats, hours, noise, facilities and directions")] },
+      { kind: "images", layout: "wide", shots: [ssDetail] },
+      {
+        kind: "list",
+        label: "What I learned",
+        items: [
+          { term: "Put security where it can’t be skipped", text: "Hiding a button is not access control; row-level security in the database is." },
+          { term: "Keep logic pure", text: "Filtering, slots and bookings as plain functions made them easy to test without a browser or a database." },
+          { term: "Say what is simulated", text: "Demo mode is explained on the site and in the README, so nobody mistakes it for a live service." },
+        ],
+      },
     ],
   },
   {
     slug: "pawpal",
     title: "PawPal",
-    category: "Product research & UX",
-    year: "Siam University",
-    type: "University team project · concept",
-    status: "Researched and designed; not built as an app",
+    discipline: "Product research & UX",
+    type: "University team project",
+    status: "Research and design concept",
+    context: "Siam University",
     role: "Developer, in a team of six",
     summary:
       "A pet-care companion for busy young owners, researched and designed by a six-person university team: surveys and interviews first, then 38 high-fidelity mobile mockups.",
     theme: "warm",
-    stack: ["Surveys", "Interviews", "Personas", "Design system", "Google Stitch"],
+    tech: [
+      { group: "Research", items: ["Surveys", "Interviews", "Personas"] },
+      { group: "Design", items: ["Design system", "Mobile mockups", "Google Stitch"] },
+    ],
     links: [],
     cover: {
       src: "/work/pawpal/cover.webp",
@@ -194,6 +260,7 @@ export const projects: Project[] = [
       width: 1600,
       height: 1000,
     },
+    feature: [ppToday, ppWellness, ppBooking, ppRoutine],
     sections: [
       {
         kind: "text",
@@ -201,7 +268,7 @@ export const projects: Project[] = [
         title: "Looking after a pet’s health, in one place.",
         body: [
           "PawPal is a concept for managing a pet’s health, wellbeing and everyday care. The team set out to understand what owners and professionals need before deciding what an app should do.",
-          "The brief we arrived at: a warm pet journal crossed with an organised daily planner, for owners in their twenties who treat their pets as family. Its line: “Simplify pet care, strengthen the bond.”",
+          "The brief we arrived at: a warm pet journal crossed with an organised daily planner, for owners in their twenties who treat their pets as family.",
         ],
       },
       {
@@ -211,6 +278,13 @@ export const projects: Project[] = [
           { value: "06", label: "Team members", note: "A six-person university project team" },
           { value: "04", label: "Surveys", note: "Four surveys into pet-care requirements" },
           { value: "03", label: "Interviews", note: "Three interviews with professionals" },
+        ],
+      },
+      {
+        kind: "text",
+        label: "My role",
+        body: [
+          "I was a developer in a six-person team. The research, the personas and the product planning were team work; this page describes what the team produced.",
         ],
       },
       {
@@ -227,36 +301,36 @@ export const projects: Project[] = [
         kind: "images",
         layout: "strip",
         shots: [
-          pp("a1-today", "Today screen: Milo's day with a vertical timeline of care tasks, the morning walk up next", "Today"),
-          pp("a2-task-detail", "Task sheet for the morning walk with time, repeat and notes", "Task detail"),
-          pp("a4-snooze", "Snooze sheet offering 10 or 30 minutes or a custom time", "Snooze"),
-          pp("c2-new-reminder", "New reminder form with category, date, repeat and a duplicate warning", "New reminder"),
+          ppToday,
+          phone("pawpal", "a2-task-detail", "Task sheet for the morning walk with time, repeat and notes", "Task detail"),
+          phone("pawpal", "a4-snooze", "Snooze sheet offering 10 or 30 minutes or a custom time", "Snooze"),
+          phone("pawpal", "c2-new-reminder", "New reminder form with category, date, repeat and a duplicate warning", "New reminder"),
         ],
       },
       {
         kind: "images",
         layout: "phones",
-        shots: [
-          pp("b3-meet-your-pet", "Onboarding step one: who are we caring for, with pet photo, name and species", "Onboarding"),
-          pp("b5-routine", "Onboarding step three: a suggested starter routine and an option to enable gentle reminders", "Starter routine"),
-        ],
+        shots: [phone("pawpal", "b3-meet-your-pet", "Onboarding step one: who are we caring for, with pet photo, name and species", "Onboarding"), ppRoutine],
       },
       {
         kind: "images",
         layout: "strip",
-        shots: [
-          pp("d1-wellness-overview", "Wellness overview with a 30-day weight trend and recent signals", "Wellness"),
-          pp("d3-records", "Records list of vet visits, vaccinations and medications", "Records"),
-          pp("f2-results", "Grooming results near the user with prices and next free times", "Services"),
-          pp("f4-appointment", "Choosing a date and time for a bath and brush appointment", "Booking"),
-        ],
+        shots: [ppWellness, phone("pawpal", "d3-records", "Records list of vet visits, vaccinations and medications", "Records"), phone("pawpal", "f2-results", "Grooming results near the user with prices and next free times", "Services"), ppBooking],
       },
       {
         kind: "text",
-        label: "How it was made",
+        label: "Result",
         body: [
-          "I was one of the developers on the team. The mockups and their design system were produced with Google Stitch, an AI design tool, and shaped by the research. Pet photos, names and businesses in them are placeholders.",
-          "PawPal is not a working app: bookings, payments and notifications exist only as screens. It is here for the process: questions first, screens second.",
+          "The mockups and their design system were produced with Google Stitch, an AI design tool, and shaped by the research. Pet photos, names and businesses in them are placeholders.",
+          "PawPal is not a working app: bookings, payments and notifications exist only as screens.",
+        ],
+      },
+      {
+        kind: "list",
+        label: "What I learned",
+        items: [
+          { term: "Questions before screens", text: "Surveys and interviews decided what the app should cover before anyone drew a layout." },
+          { term: "Be clear about who did what", text: "Separating team work from my own part, and naming the tools used, keeps a project honest." },
         ],
       },
     ],

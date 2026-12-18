@@ -1,37 +1,46 @@
 import { profile } from "@/content/profile";
 import { Clock } from "./Clock";
+import { CopyEmail } from "./CopyEmail";
 
 export function Contact() {
+  const [primary, secondary] = [profile.links.slice(0, 2), profile.links.slice(2)];
   return (
-    <footer id="contact" className="contact" aria-labelledby="contact-title">
-      <p className="mono label">Contact</p>
-      <h2 id="contact-title" className="contact-title" data-reveal>
-        Let’s see where <em>this goes.</em>
+    <footer id="contact" className="contact grid" aria-labelledby="contact-title">
+      <h2 id="contact-title" className="contact-title">
+        Have an internship <em>opportunity?</em>
       </h2>
-      <div className="contact-grid">
-        <p className="contact-copy" data-reveal>
-          I’m looking for internship opportunities in Bangkok where I can contribute to real projects, learn from experienced
-          people and keep developing my technical skills. Any industry.
-        </p>
-        <a className="contact-email" href={`mailto:${profile.email}`} data-reveal>
+      <p className="contact-copy">
+        I’m looking for an IT internship in Bangkok where I can contribute to real projects, learn from experienced
+        developers and keep building my technical skills.
+      </p>
+      <div className="contact-email">
+        <a className="u" href={`mailto:${profile.email}`}>
           {profile.email}
         </a>
-        <ul className="contact-links mono">
-          {profile.links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} target="_blank" rel="noopener noreferrer">
-                {l.label} ↗
-              </a>
-            </li>
-          ))}
-          <li>
-            Bangkok, <Clock /> ICT
-          </li>
-        </ul>
+        <CopyEmail email={profile.email} />
       </div>
+      <ul className="contact-links mono">
+        {primary.map((l) => (
+          <li key={l.href}>
+            <a href={l.href} target="_blank" rel="noopener noreferrer">
+              {l.label} ↗
+            </a>
+          </li>
+        ))}
+        {secondary.map((l) => (
+          <li key={l.href} className="secondary">
+            <a href={l.href} target="_blank" rel="noopener noreferrer">
+              {l.label} ↗
+            </a>
+          </li>
+        ))}
+        <li className="time">
+          Bangkok&nbsp;<Clock />
+        </li>
+      </ul>
       <p className="colophon mono">
         <span>© 2026 {profile.name}</span>
-        <span>Set in Archivo, Instrument Serif and IBM Plex Mono</span>
+        <a href="#top">Back to top ↑</a>
       </p>
     </footer>
   );

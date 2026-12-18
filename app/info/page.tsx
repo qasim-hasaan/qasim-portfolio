@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { education, experience, recognition, skills } from "@/content/profile";
 import { getProject } from "@/content/projects";
-import { Certificates } from "@/components/Certificates";
+import { Zoomable } from "@/components/Zoomable";
 
 export const metadata: Metadata = {
   title: "Info",
@@ -17,87 +17,89 @@ export default function Info() {
       <header className="section page-top">
         <p className="mono label">Info</p>
         <h1 className="page-title">
-          A little more, <em>but not everything.</em>
+          About <em>Qasim.</em>
         </h1>
       </header>
 
-      <section className="section info-intro" aria-label="Introduction">
-        <figure className="portrait print-static">
+      <section className="section grid info-intro" aria-label="Introduction">
+        <figure className="info-portrait">
           <Image
             src="/info/qasim-portrait.webp"
             alt="Qasim Hasaan, studio portrait in a black suit and shirt"
             width={1000}
             height={1327}
-            sizes="(max-width: 900px) 80vw, 30vw"
+            sizes="(max-width: 600px) 60vw, (max-width: 1023px) 34vw, 30vw"
             priority
           />
           <figcaption className="mono">Qasim — studio portrait</figcaption>
         </figure>
         <div className="info-copy">
-          <p data-reveal>
-            I’m Qasim (Qasim Ahmad Hasaan in full). I’m studying for a BSc in Information Technology at Siam University in
-            Bangkok, going into my fourth year.
+          <p className="lead">
+            I’m Qasim (Qasim Ahmad Hasaan in full), an Information Technology student at Siam University in Bangkok.
           </p>
-          <p data-reveal>
+          <p>
             Most of what I learn starts with something I’m curious about. Sometimes that becomes a website, sometimes an
             application, and sometimes a project that takes longer than I expected.
           </p>
-          <p data-reveal>
+          <p>
             I’m interested in how things work, how they look, and how people experience them. Outside university I like
             photography, travelling and seeing things from other perspectives.
           </p>
-          <p data-reveal>Right now I’m looking for a place to apply what I’ve learned to practical IT work.</p>
         </div>
       </section>
 
-      <section className="section info-block" aria-labelledby="edu">
-        <h2 id="edu" className="mono label">Education</h2>
+      <section className="section grid info-block" aria-labelledby="edu">
+        <h2 id="edu" className="mono label">
+          Education
+        </h2>
         <ul className="rows">
           {education.map((e) => (
-            <li key={e.title} data-reveal>
+            <li key={e.title}>
               <span className="row-title">{e.title}</span>
               <span>{e.place}</span>
-              <span className="mono">{e.period}</span>
-              <span className="dim">{e.note}</span>
+              <span className="when mono">{e.period}</span>
+              <span className="note">{e.note}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="section info-block" aria-labelledby="exp">
-        <h2 id="exp" className="mono label">Experience & involvement</h2>
+      <section className="section grid info-block" aria-labelledby="exp">
+        <h2 id="exp" className="mono label">
+          Experience
+        </h2>
         <ul className="rows">
           {experience.map((e) => (
-            <li key={e.title} data-reveal>
+            <li key={e.title}>
               <span className="row-title">{e.title}</span>
               <span>{e.place}</span>
-              <span className="mono">{e.period}</span>
-              <span className="dim">{e.text}</span>
+              <span className="when mono">{e.period}</span>
+              <span className="note">{e.text}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="section info-block" aria-labelledby="cap">
-        <h2 id="cap" className="mono label">Capabilities</h2>
+      <section className="section grid info-block" aria-labelledby="cap">
+        <h2 id="cap" className="mono label">
+          Capabilities
+        </h2>
         <div className="skills">
           {skills.map((g) => (
-            <div key={g.group} className="skill-group" data-reveal>
+            <div key={g.group} className="skill-group">
               <h3>{g.group}</h3>
-              <p className="mono dim">{g.note}</p>
               <ul>
                 {g.items.map((s) => (
                   <li key={s.name}>
                     <span>{s.name}</span>
-                    {s.projects && (
-                      <span className="skill-links mono">
-                        {s.projects.map((slug) => (
-                          <Link key={slug} href={`/work/${slug}`}>
-                            {getProject(slug)?.title}
-                          </Link>
-                        ))}
-                      </span>
-                    )}
+                    <span className="skill-src mono">
+                      {s.projects?.map((slug) => (
+                        <Link key={slug} href={`/work/${slug}`}>
+                          {getProject(slug)?.title}
+                        </Link>
+                      ))}
+                      {s.source}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -106,9 +108,47 @@ export default function Info() {
         </div>
       </section>
 
-      <section className="section info-block" aria-labelledby="rec">
-        <h2 id="rec" className="mono label">Recognition</h2>
-        <Certificates items={recognition} />
+      <section className="section grid info-block" aria-labelledby="rec">
+        <h2 id="rec" className="mono label">
+          Recognition
+        </h2>
+        <ul className="rows">
+          {recognition.map((r) => (
+            <li key={r.detail}>
+              <span className="row-title">{r.detail}</span>
+              <span>
+                <em>{r.title}</em>, {r.issuer}
+              </span>
+              <span className="when mono">{r.year}</span>
+              <span className="note mono">
+                <Zoomable
+                  className="zoom-text"
+                  src={r.image.src}
+                  alt={`${r.title}: ${r.detail}, ${r.issuer}, ${r.year}`}
+                  width={r.image.width}
+                  height={r.image.height}
+                  caption={`${r.title} — ${r.detail}, ${r.year}`}
+                  label={`View certificate: ${r.detail}`}
+                >
+                  View certificate ↗
+                </Zoomable>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section grid info-block" aria-labelledby="avail">
+        <h2 id="avail" className="mono label">
+          Availability
+        </h2>
+        <p className="avail">
+          Open to IT internships in Bangkok.{" "}
+          <a className="u" href="#contact">
+            Get in touch
+          </a>
+          .
+        </p>
       </section>
     </div>
   );

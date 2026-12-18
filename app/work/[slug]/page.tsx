@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
-import { projects, getProject, type Section, type Shot } from "@/content/projects";
+import { projects, getProject, type Project, type Section, type Shot } from "@/content/projects";
+import { Zoomable } from "@/components/Zoomable";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => projects.map((p) => ({ slug: p.slug }));
@@ -16,16 +18,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.title,
     description: p.summary,
     alternates: { canonical: `/work/${p.slug}` },
-    openGraph: p.cover ? { images: [{ url: p.cover.src, width: p.cover.width, height: p.cover.height, alt: p.cover.alt }] } : undefined,
+    openGraph: { images: [{ url: p.cover.src, width: p.cover.width, height: p.cover.height, alt: p.cover.alt }] },
   };
 }
 
-function Figure({ shot, sizes, className }: { shot: Shot; sizes: string; className?: string }) {
+const SIZES = {
+  wide: "(max-width: 1023px) 100vw, 94vw",
+  pair: "(max-width: 1023px) 92vw, 62vw",
+  phones: "(max-width: 600px) 46vw, 24vw",
+  strip: "(max-width: 600px) 46vw, 22vw",
+};
+
+function Figure({ shot, sizes }: { shot: Shot; sizes: string }) {
   return (
-    <figure className={className} data-reveal="image">
-      <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} />
+    <figure>
+      <Zoomable src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} caption={shot.caption}>
+        <Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes={sizes} />
+      </Zoomable>
       {shot.caption && <figcaption className="mono">{shot.caption}</figcaption>}
     </figure>
+  );
+}
+
+function Tech({ p }: { p: Project }) {
+  return (
+    <section className="cs-block grid">
+      <h2 className="mono label">{p.slug === "pawpal" ? "Methods & tools" : "Technologies"}</h2>
+      <div className="tech">
+        {p.tech.map((g) => (
+          <div key={g.group}>
+            <h3>{g.group}</h3>
+            <ul className="mono">
+              {g.items.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -33,23 +64,23 @@ function Block({ s }: { s: Section }) {
   switch (s.kind) {
     case "text":
       return (
-        <section className="cs-block cs-text">
+        <section className="cs-block cs-text grid">
           <h2 className="mono label">{s.label}</h2>
           <div className="cs-body">
-            {s.title && <p className="cs-title" data-reveal>{s.title}</p>}
+            {s.title && <p className="cs-title">{s.title}</p>}
             {s.body.map((t) => (
-              <p key={t.slice(0, 24)} data-reveal>{t}</p>
+              <p key={t.slice(0, 24)}>{t}</p>
             ))}
           </div>
         </section>
       );
     case "list":
       return (
-        <section className="cs-block cs-list">
+        <section className="cs-block cs-list grid">
           <h2 className="mono label">{s.label}</h2>
           <dl className="cs-body">
             {s.items.map((it) => (
-              <div key={it.term} data-reveal>
+              <div key={it.term}>
                 <dt>{it.term}</dt>
                 <dd>{it.text}</dd>
               </div>
@@ -59,12 +90,14 @@ function Block({ s }: { s: Section }) {
       );
     case "figures":
       return (
-        <section className="cs-block cs-figures" aria-label={s.label}>
+        <section className="cs-block cs-figures grid">
           <h2 className="mono label">{s.label}</h2>
           <ul>
             {s.items.map((f) => (
-              <li key={f.label} data-reveal>
-                <span className="figure-value" aria-hidden="true">{f.value}</span>
+              <li key={f.label}>
+                <span className="figure-value" aria-hidden="true">
+                  {f.value}
+                </span>
                 <span className="figure-label">
                   <span className="visually-hidden">{Number(f.value)} </span>
                   {f.label}
@@ -77,12 +110,12 @@ function Block({ s }: { s: Section }) {
       );
     case "flow":
       return (
-        <section className="cs-block cs-flow">
+        <section className="cs-block cs-flow grid">
           <h2 className="mono label">{s.label}</h2>
-          {s.title && <p className="cs-title cs-flow-title" data-reveal>{s.title}</p>}
+          {s.title && <p className="cs-title cs-flow-title">{s.title}</p>}
           <ol>
             {s.steps.map((st, i) => (
-              <li key={st.name} data-reveal style={{ "--i": i } as React.CSSProperties}>
+              <li key={st.name}>
                 <span className="mono dim">{String(i + 1).padStart(2, "0")}</span>
                 <strong>{st.name}</strong>
                 <span>{st.detail}</span>
@@ -93,13 +126,9 @@ function Block({ s }: { s: Section }) {
       );
     case "images":
       return (
-        <div className={`cs-images cs-${s.layout}`}>
+        <div className={`cs-images cs-${s.layout} grid`} data-reveal>
           {s.shots.map((shot) => (
-            <Figure
-              key={shot.src}
-              shot={shot}
-              sizes={s.layout === "wide" ? "(max-width: 900px) 100vw, 92vw" : s.layout === "pair" ? "(max-width: 900px) 100vw, 46vw" : s.layout === "strip" ? "(max-width: 900px) 62vw, 22vw" : "(max-width: 900px) 46vw, 24vw"}
-            />
+            <Figure key={shot.src} shot={shot} sizes={SIZES[s.layout]} />
           ))}
         </div>
       );
@@ -111,44 +140,48 @@ export default async function CaseStudy({ params }: Props) {
   if (!p) notFound();
   const i = projects.indexOf(p);
   const next = projects[(i + 1) % projects.length];
+  // the technologies block follows "My role"
+  const roleAt = p.sections.findIndex((s) => s.kind === "text" && s.label === "My role");
 
   return (
-    <article className={`case theme-${p.theme}`} data-theme={p.theme}>
-      <header className="cs-head">
-        <p className="mono label">
-          <Link href="/work">Work</Link> / {String(i + 1).padStart(2, "0")} — {p.category}
+    <article className="case" data-theme={p.theme}>
+      <header className="cs-head grid">
+        <p className="cs-crumb mono label">
+          <Link href="/work">Work</Link> / {String(i + 1).padStart(2, "0")} — {p.discipline}
         </p>
         <h1 className="cs-name">{p.title}</h1>
         <p className="cs-summary">{p.summary}</p>
-        <dl className="cs-facts mono">
+        <dl className="facts mono">
           <div>
-            <dt>When</dt>
-            <dd>{p.year}</dd>
-          </div>
-          <div>
-            <dt>What</dt>
+            <dt>Type</dt>
             <dd>{p.type}</dd>
           </div>
-          <div>
+          {p.year && (
+            <div>
+              <dt>Year</dt>
+              <dd>{p.year}</dd>
+            </div>
+          )}
+          {p.context && (
+            <div>
+              <dt>Context</dt>
+              <dd>{p.context}</dd>
+            </div>
+          )}
+          <div className="wide">
             <dt>Status</dt>
             <dd>{p.status}</dd>
           </div>
-          {p.role && (
-            <div>
-              <dt>My role</dt>
-              <dd>{p.role}</dd>
-            </div>
-          )}
-          <div className="cs-stack">
-            <dt>Tools & methods</dt>
-            <dd>{p.stack.join(", ")}</dd>
+          <div className="wide">
+            <dt>My role</dt>
+            <dd>{p.role}</dd>
           </div>
           {p.links.length > 0 && (
-            <div>
+            <div className="wide">
               <dt>Links</dt>
               <dd>
                 {p.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                  <a key={l.href} className="u" href={l.href} target="_blank" rel="noopener noreferrer">
                     {l.label} ↗
                   </a>
                 ))}
@@ -158,15 +191,17 @@ export default async function CaseStudy({ params }: Props) {
         </dl>
       </header>
 
-      {p.cover && (
-        <figure className="cs-cover">
-          <Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="(max-width: 900px) 100vw, 96vw" priority />
-        </figure>
-      )}
+      <figure className="cs-cover">
+        <Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="(max-width: 1023px) 100vw, 94vw" priority />
+      </figure>
 
       {p.sections.map((s, n) => (
-        <Block key={n} s={s} />
+        <Fragment key={n}>
+          <Block s={s} />
+          {n === roleAt && <Tech p={p} />}
+        </Fragment>
       ))}
+      {roleAt < 0 && <Tech p={p} />}
 
       <Link href={`/work/${next.slug}`} className="cs-next">
         <span className="mono label">Next project</span>

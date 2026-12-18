@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
 import { Clock } from "./Clock";
+import { Nav } from "./Nav";
 
 export function SiteHeader() {
   return (
@@ -9,16 +10,12 @@ export function SiteHeader() {
         {profile.name}
       </Link>
       <p className="header-meta mono">
-        <span>{profile.role}</span>
-        <span className="hide-sm">
+        <span className="role">{profile.role}</span>
+        <span>
           Bangkok <Clock />
         </span>
       </p>
-      <nav aria-label="Main">
-        <Link href="/work">Work</Link>
-        <Link href="/info">Info</Link>
-        <a href="#contact">Contact</a>
-      </nav>
+      <Nav />
     </header>
   );
 }

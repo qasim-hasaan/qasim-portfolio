@@ -5,20 +5,23 @@ const [base = "http://localhost:3100", out = "tests/shots", w = "1440,390"] = pr
 const pages = ["/", "/work", "/info", "/work/carbon-customs", "/work/studyspot", "/work/pawpal"];
 const browser = await chromium.launch({ channel: "msedge" });
 let problems = 0;
-for (const width of w.split(",").map(Number)) {
-  const ctx = await browser.newContext({ viewport: { width, height: width < 800 ? 844 : 900 }, isMobile: width < 800, hasTouch: width < 800, reducedMotion: "reduce" });
+// sizes: "390" (height picked for the width) or "1280x720"
+for (const size of w.split(",")) {
+  const [width, h] = size.split("x").map(Number);
+  const height = h || (width < 800 ? 844 : 900);
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 800, hasTouch: width < 800, reducedMotion: "reduce" });
   for (const path of pages) {
     const p = await ctx.newPage();
-    p.on("console", (m) => m.type() === "error" && (problems++, console.log("console", width, path, m.text())));
-    p.on("requestfailed", (r) => (problems++, console.log("failed", width, path, r.url())));
-    p.on("response", (r) => r.status() >= 400 && (problems++, console.log(r.status(), width, path, r.url())));
+    p.on("console", (m) => m.type() === "error" && (problems++, console.log("console", size, path, m.text())));
+    p.on("requestfailed", (r) => (problems++, console.log("failed", size, path, r.url())));
+    p.on("response", (r) => r.status() >= 400 && path !== "/nope" && (problems++, console.log(r.status(), size, path, r.url())));
     await p.goto(base + path, { waitUntil: "networkidle" });
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    if (overflow > 0) (problems++, console.log("overflow", width, path, overflow));
+    if (overflow > 0) (problems++, console.log("overflow", size, path, overflow));
     // scroll through so lazy images load before the full-page capture
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
     await p.waitForLoadState("networkidle");
-    const name = `${out}/${width}${path.replaceAll("/", "_") || "_"}`;
+    const name = `${out}/${size}${path.replaceAll("/", "_") || "_"}`;
     await p.screenshot({ path: `${name}-top.png` });
     await p.screenshot({ path: `${name}-full.png`, fullPage: true });
     await p.close();

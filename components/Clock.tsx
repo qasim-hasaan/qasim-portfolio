@@ -13,5 +13,9 @@ export function Clock() {
     return () => clearInterval(id);
   }, []);
   // Rendered only on the client so server and browser HTML never disagree.
-  return <time suppressHydrationWarning>{now ?? "--:--"}</time>;
+  return (
+    <time className="clock" suppressHydrationWarning>
+      {now ?? "--:--"}
+    </time>
+  );
 }

@@ -1,111 +1,183 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type Print = {
   href: string;
   title: string;
   caption: string;
-  image?: { src: string; alt: string; width: number; height: number };
-  figures?: string[]; // typographic print for projects without screenshots
+  portrait?: boolean;
+  image: { src: string; width: number; height: number };
 };
 
-const ROTATIONS = [-7, 5, -3, 8, -5, 3];
-const OFFSETS: [number, number][] = [[-18, 10], [22, -14], [-6, -26], [30, 18], [4, 6], [-26, -6]];
+// Each print keeps its own small offset and rotation as it moves through the deck.
+const ROT = [-4, 3, -2, 4.5, -3];
+const OFF: [number, number][] = [[-6, 4], [8, -6], [-3, -8], [10, 6], [-8, -2]];
+const SPEED = 500; // matches --t-stack
+const FLING = 60; // px of horizontal drag that counts as a swipe
 
-// A stack of photographic prints: drag any print, click one to open it,
-// or deal the top print to the back. Every print is a plain link underneath.
+// A deck of photographic prints. prints[0] starts on top. Next sends the top
+// print to the back, previous brings the bottom one forward; drag or swipe the
+// top print to send it on. Only the top print is focusable and clickable.
 export function PrintStack({ prints }: { prints: Print[] }) {
-  // order[i] = index into prints; the last one is on top
-  const [order, setOrder] = useState(() => prints.map((_, i) => i));
-  const [moved, setMoved] = useState<Record<number, [number, number]>>({});
-  const [dealing, setDealing] = useState<number | null>(null);
-  const drag = useRef<{ i: number; x: number; y: number; ox: number; oy: number; dist: number } | null>(null);
-  const top = order[order.length - 1];
+  const n = prints.length;
+  const [cur, setCur] = useState(0);
+  const [anim, setAnim] = useState<{ i: number; kind: "leaving" | "entering" | "settling"; dir?: number } | null>(null);
+  const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
+  const [said, setSaid] = useState("");
+  const busy = useRef(false);
+  const start = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const refocus = useRef(false);
+  const links = useRef<(HTMLAnchorElement | null)[]>([]);
 
-  const raise = (i: number) => setOrder((o) => [...o.filter((n) => n !== i), i]);
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const announce = (i: number) => setSaid(`Print ${i + 1} of ${n}: ${prints[i].title}, ${prints[i].caption}`);
 
-  const onDown = (i: number) => (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    const [ox, oy] = moved[i] ?? [0, 0];
-    drag.current = { i, x: e.clientX, y: e.clientY, ox, oy, dist: 0 };
-    raise(i);
+  // depth 0 = top
+  const depth = (i: number) => (i - cur + n) % n;
+
+  const finish = (fn: () => void, ms: number) =>
+    setTimeout(() => {
+      fn();
+      busy.current = false;
+    }, ms);
+
+  const next = (dir = 1) => {
+    if (busy.current) return; // ignore input while a print is moving
+    busy.current = true;
+    const top = cur;
+    const nextI = (cur + 1) % n;
+    refocus.current = links.current[top] === document.activeElement || refocus.current;
+    if (reduce()) {
+      setDrag(null);
+      setCur(nextI);
+      announce(nextI);
+      busy.current = false;
+      return;
+    }
+    setAnim({ i: top, kind: "leaving", dir });
+    finish(() => {
+      setDrag(null);
+      setCur(nextI);
+      setAnim({ i: top, kind: "settling" });
+      announce(nextI);
+    }, SPEED);
+  };
+
+  const prev = () => {
+    if (busy.current) return;
+    busy.current = true;
+    const p = (cur - 1 + n) % n;
+    refocus.current = links.current[cur] === document.activeElement || refocus.current;
+    setCur(p);
+    announce(p);
+    if (reduce()) {
+      busy.current = false;
+      return;
+    }
+    setAnim({ i: p, kind: "entering" });
+    finish(() => setAnim(null), SPEED);
+  };
+
+  // keep keyboard focus on whichever print is now on top
+  useEffect(() => {
+    if (refocus.current) {
+      links.current[cur]?.focus({ preventScroll: true });
+      refocus.current = false;
+    }
+  }, [cur]);
+
+  // pointer: drag the top print; a long enough horizontal drag sends it on
+  const onDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 || busy.current) return;
+    start.current = { x: e.clientX, y: e.clientY, moved: false };
   };
   const onMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    d.dist = Math.max(d.dist, Math.hypot(dx, dy));
-    if (d.dist < 4) return;
-    // capture only once it is a real drag, so a plain click still reaches the link
-    const el = e.currentTarget as HTMLElement;
-    if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
-    setMoved((m) => ({ ...m, [d.i]: [d.ox + dx, d.oy + dy] }));
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.moved) {
+      if (Math.hypot(dx, dy) < 6) return;
+      // a mostly vertical touch drag is a scroll, not a swipe
+      if (e.pointerType !== "mouse" && Math.abs(dy) > Math.abs(dx)) {
+        start.current = null;
+        return;
+      }
+      s.moved = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    setDrag({ dx, dy: dy * 0.4 });
   };
-  const onUp = () => {
-    // keep drag info until the click event decides whether this was a drag
-    setTimeout(() => (drag.current = null), 0);
+  const onUp = (e: React.PointerEvent) => {
+    const s = start.current;
+    if (!s?.moved) {
+      start.current = null;
+      return;
+    }
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) > FLING) next(Math.sign(dx));
+    else setDrag(null);
+    // keep `moved` until the click event has been cancelled
+    setTimeout(() => (start.current = null), 0);
   };
   const onClick = (e: React.MouseEvent) => {
-    if (drag.current && drag.current.dist > 6) e.preventDefault();
+    if (start.current?.moved) e.preventDefault();
   };
 
-  const deal = () => {
-    if (dealing !== null) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setDealing(top);
-    setTimeout(
-      () => {
-        setOrder((o) => [o[o.length - 1], ...o.slice(0, -1)]);
-        setDealing(null);
-      },
-      reduce ? 0 : 420,
-    );
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    }
   };
 
   return (
-    <div className="stack" aria-label="Selected work, as a stack of prints">
+    <div className="stack" role="group" aria-roledescription="carousel" aria-label="Prints of my work" onKeyDown={onKey}>
       <ul className="stack-prints">
         {prints.map((p, i) => {
-          const [mx, my] = moved[i] ?? [0, 0];
-          const [ox, oy] = OFFSETS[i % OFFSETS.length];
+          const d = depth(i);
+          const top = d === 0;
+          const a = anim?.i === i ? anim : null;
           const style = {
-            "--x": `${ox + mx}px`,
-            "--y": `${oy + my}px`,
-            "--r": `${ROTATIONS[i % ROTATIONS.length]}deg`,
-            zIndex: order.indexOf(i) + 1,
+            "--x": `${OFF[i % OFF.length][0]}px`,
+            "--y": `${OFF[i % OFF.length][1]}px`,
+            "--r": `${ROT[i % ROT.length]}deg`,
+            "--dir": a?.dir ?? 1,
+            ...(top && drag ? { "--dx": `${drag.dx}px`, "--dy": `${drag.dy}px` } : {}),
+            zIndex: n - d,
           } as React.CSSProperties;
           return (
             <li
-              key={p.href + i}
-              className={`print${dealing === i ? " dealing" : ""}${drag.current?.i === i ? " dragging" : ""}`}
+              key={p.image.src}
+              className={["print", p.portrait && "portrait", top && "top", top && drag && !a && "dragging", a?.kind].filter(Boolean).join(" ")}
               style={style}
-              onPointerDown={onDown(i)}
-              onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
+              inert={!top}
+              {...(top ? { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp } : {})}
             >
-              <Link href={p.href} onClick={onClick} draggable={false} aria-label={`${p.title}: ${p.caption}`}>
-                <span className="print-face">
-                  {p.image ? (
-                    <Image
-                      src={p.image.src}
-                      alt=""
-                      width={p.image.width}
-                      height={p.image.height}
-                      sizes="(max-width: 700px) 60vw, 26vw"
-                      priority={i === prints.length - 1}
-                      draggable={false}
-                    />
-                  ) : (
-                    <span className="print-type" aria-hidden="true">
-                      <span>{p.title}</span>
-                      {p.figures?.map((f) => <b key={f}>{f}</b>)}
-                    </span>
-                  )}
-                </span>
+              <Link
+                href={p.href}
+                ref={(el) => {
+                  links.current[i] = el;
+                }}
+                onClick={onClick}
+                draggable={false}
+                aria-label={`${p.title}: ${p.caption}. Print ${i + 1} of ${n}`}
+              >
+                <Image
+                  src={p.image.src}
+                  alt=""
+                  width={p.image.width}
+                  height={p.image.height}
+                  sizes={p.portrait ? "(max-width: 600px) 40vw, 12vw" : "(max-width: 600px) 80vw, (max-width: 1200px) 40vw, 26vw"}
+                  // every print is visible in the hero, so none is lazy; only the top one is high priority
+                  {...(i === 0 ? { priority: true } : { loading: "eager" as const })}
+                  draggable={false}
+                />
                 <span className="print-caption mono" aria-hidden="true">
                   {p.title} — {p.caption}
                 </span>
@@ -114,14 +186,21 @@ export function PrintStack({ prints }: { prints: Print[] }) {
           );
         })}
       </ul>
-      <div className="stack-bar mono">
-        <p aria-live="polite">
-          <span className="dim">On top: </span>
-          <Link href={prints[top].href}>{prints[top].title} ↗</Link>
+      <div className="stack-ctrl mono">
+        <p className="stack-count" aria-hidden="true">
+          <b>{String(cur + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}
         </p>
-        <button type="button" onClick={deal}>
-          Next print
-        </button>
+        <div className="stack-btns">
+          <button type="button" onClick={prev} aria-label="Previous print">
+            ←
+          </button>
+          <button type="button" onClick={() => next()} aria-label="Next print">
+            →
+          </button>
+        </div>
+        <p className="visually-hidden" aria-live="polite">
+          {said}
+        </p>
       </div>
     </div>
   );
