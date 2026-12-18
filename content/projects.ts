@@ -6,7 +6,7 @@ export type Shot = { src: string; alt: string; width: number; height: number; ca
 export type Section =
   | { kind: "text"; label: string; title?: string; body: string[] }
   | { kind: "list"; label: string; title?: string; items: { term: string; text: string }[] }
-  | { kind: "images"; layout: "wide" | "pair" | "phones"; shots: Shot[] }
+  | { kind: "images"; layout: "wide" | "pair" | "phones" | "strip"; shots: Shot[] }
   | { kind: "figures"; label: string; items: { value: string; label: string; note: string }[] }
   | { kind: "flow"; label: string; title?: string; steps: { name: string; detail: string }[] };
 
@@ -17,6 +17,7 @@ export type Project = {
   year: string;
   type: string; // honest classification: concept, prototype, team project...
   status: string;
+  role?: string;
   summary: string;
   theme: "dark" | "paper" | "warm";
   stack: string[];
@@ -31,6 +32,8 @@ const cc = (name: string, alt: string, caption?: string): Shot => ({
   caption,
   ...(name.endsWith("-m") ? { width: 600, height: 1298 } : { width: 1600, height: 1000 }),
 });
+const pp = (name: string, alt: string, caption?: string): Shot => ({ src: `/work/pawpal/${name}.webp`, alt, caption, width: 780, height: 1688 });
+
 const ss = (name: string, alt: string, caption?: string): Shot => ({
   src: `/work/studyspot/${name}.webp`,
   alt,
@@ -178,12 +181,19 @@ export const projects: Project[] = [
     category: "Product research & UX",
     year: "Siam University",
     type: "University team project · concept",
-    status: "Research and planning; not built",
+    status: "Researched and designed; not built as an app",
+    role: "Developer, in a team of six",
     summary:
-      "A pet health and wellbeing app, researched and planned by a six-person university team. Surveys, interviews and personas before any screen.",
+      "A pet-care companion for busy young owners, researched and designed by a six-person university team: surveys and interviews first, then 38 high-fidelity mobile mockups.",
     theme: "warm",
-    stack: ["User research", "Surveys", "Interviews", "Personas", "Information architecture"],
+    stack: ["Surveys", "Interviews", "Personas", "Design system", "Google Stitch"],
     links: [],
+    cover: {
+      src: "/work/pawpal/cover.webp",
+      alt: "Five PawPal mockup screens: welcome, today's care timeline, wellness weight trend, community feed and a pet groomer's page",
+      width: 1600,
+      height: 1000,
+    },
     sections: [
       {
         kind: "text",
@@ -191,6 +201,7 @@ export const projects: Project[] = [
         title: "Looking after a pet’s health, in one place.",
         body: [
           "PawPal is a concept for managing a pet’s health, wellbeing and everyday care. The team set out to understand what owners and professionals need before deciding what an app should do.",
+          "The brief we arrived at: a warm pet journal crossed with an organised daily planner, for owners in their twenties who treat their pets as family. Its line: “Simplify pet care, strengthen the bond.”",
         ],
       },
       {
@@ -204,18 +215,48 @@ export const projects: Project[] = [
       },
       {
         kind: "list",
-        label: "Approach",
+        label: "From research to screens",
         items: [
           { term: "Requirements", text: "Research into pet-care requirements: what managing a pet’s health and wellbeing needs to cover." },
           { term: "Personas", text: "User personas developed from the research, explored through two ownership scenarios: a cat and a husky." },
-          { term: "Planned screens", text: "Login, Home, Pets, Medical and Profile: the structure the research pointed to. They were planned, not built." },
+          { term: "Design system", text: "Warm ivory ground, deep pine for actions, pale mint, apricot and lilac to tell categories apart; Fraunces with DM Sans. A curved leash line runs through the logo and becomes the timeline of the day’s tasks." },
+          { term: "38 screens", text: "Eight flows: today, onboarding, reminders, wellness and records, community, booking local services, account, and system states such as offline, errors and loading." },
+        ],
+      },
+      {
+        kind: "images",
+        layout: "strip",
+        shots: [
+          pp("a1-today", "Today screen: Milo's day with a vertical timeline of care tasks, the morning walk up next", "Today"),
+          pp("a2-task-detail", "Task sheet for the morning walk with time, repeat and notes", "Task detail"),
+          pp("a4-snooze", "Snooze sheet offering 10 or 30 minutes or a custom time", "Snooze"),
+          pp("c2-new-reminder", "New reminder form with category, date, repeat and a duplicate warning", "New reminder"),
+        ],
+      },
+      {
+        kind: "images",
+        layout: "phones",
+        shots: [
+          pp("b3-meet-your-pet", "Onboarding step one: who are we caring for, with pet photo, name and species", "Onboarding"),
+          pp("b5-routine", "Onboarding step three: a suggested starter routine and an option to enable gentle reminders", "Starter routine"),
+        ],
+      },
+      {
+        kind: "images",
+        layout: "strip",
+        shots: [
+          pp("d1-wellness-overview", "Wellness overview with a 30-day weight trend and recent signals", "Wellness"),
+          pp("d3-records", "Records list of vet visits, vaccinations and medications", "Records"),
+          pp("f2-results", "Grooming results near the user with prices and next free times", "Services"),
+          pp("f4-appointment", "Choosing a date and time for a bath and brush appointment", "Booking"),
         ],
       },
       {
         kind: "text",
-        label: "Why it is here",
+        label: "How it was made",
         body: [
-          "PawPal has no code and no deployed app. It is here as research and planning done as a team: questions first, screens second.",
+          "I was one of the developers on the team. The mockups and their design system were produced with Google Stitch, an AI design tool, and shaped by the research. Pet photos, names and businesses in them are placeholders.",
+          "PawPal is not a working app: bookings, payments and notifications exist only as screens. It is here for the process: questions first, screens second.",
         ],
       },
     ],

@@ -23,7 +23,7 @@ export default function Info() {
       <section className="section info-intro" aria-label="Introduction">
         <figure className="portrait print-static">
           <Image
-            src="/info/portrait.webp"
+            src="/info/qasim-portrait.webp"
             alt="Qasim Hasaan, studio portrait in a black suit and shirt"
             width={1000}
             height={1327}
@@ -33,7 +33,10 @@ export default function Info() {
           <figcaption className="mono">Qasim — studio portrait</figcaption>
         </figure>
         <div className="info-copy">
-          <p data-reveal>I’m Qasim. I study Information Technology at Siam University in Bangkok.</p>
+          <p data-reveal>
+            I’m Qasim (Qasim Ahmad Hasaan in full). I’m studying for a BSc in Information Technology at Siam University in
+            Bangkok, going into my fourth year.
+          </p>
           <p data-reveal>
             Most of what I learn starts with something I’m curious about. Sometimes that becomes a website, sometimes an
             application, and sometimes a project that takes longer than I expected.

@@ -650,8 +650,22 @@ html.motion .hero-name .line-2 span {
   grid-column: 8 / 11;
   margin-top: clamp(40px, 8vw, 140px);
 }
-.cs-phones img {
+.cs-phones img,
+.cs-strip img {
   border-radius: 18px;
+}
+.cs-strip {
+  grid-template-columns: repeat(4, 1fr);
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  margin-top: clamp(64px, 8vw, 128px);
+  padding-block: clamp(48px, 6vw, 96px);
+}
+.cs-strip figure:nth-child(2n) {
+  margin-top: clamp(24px, 4vw, 64px);
+}
+.cs-strip + .cs-phones,
+.cs-phones + .cs-strip {
+  margin-top: 0;
 }
 .cs-figures > ul {
   grid-column: 1 / -1;
@@ -1007,6 +1021,17 @@ html.motion [data-reveal].in {
   }
   .cs-pair figure:last-child {
     margin-top: 32px;
+  }
+  .cs-strip {
+    display: flex;
+    gap: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin);
+  }
+  .cs-strip figure {
+    flex: 0 0 62vw;
+    scroll-snap-align: start;
   }
   .cs-phones figure:first-child {
     grid-column: 1 / 7;

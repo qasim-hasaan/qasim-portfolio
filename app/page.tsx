@@ -5,9 +5,9 @@ import { PrintStack, type Print } from "@/components/PrintStack";
 import { ProjectIndex } from "@/components/ProjectIndex";
 
 const prints: Print[] = [
-  { href: "/info", title: "Qasim", caption: "studio portrait", image: { src: "/info/portrait.webp", alt: "", width: 1000, height: 1327 } },
+  { href: "/info", title: "Qasim", caption: "studio portrait", image: { src: "/info/qasim-portrait.webp", alt: "", width: 1000, height: 1327 } },
   { href: "/work/carbon-customs", title: "Carbon Customs", caption: "3D configurator", image: { src: "/work/carbon-customs/configurator.webp", alt: "", width: 1600, height: 1000 } },
-  { href: "/work/pawpal", title: "PawPal", caption: "research", figures: ["06 team", "04 surveys", "03 interviews"] },
+  { href: "/work/pawpal", title: "PawPal", caption: "app mockups", image: { src: "/work/pawpal/cover.webp", alt: "", width: 1600, height: 1000 } },
   { href: "/work/studyspot", title: "StudySpot", caption: "seat booking", image: { src: "/work/studyspot/home.webp", alt: "", width: 1600, height: 1000 } },
   { href: "/work/carbon-customs", title: "Carbon Customs", caption: "homepage", image: { src: "/work/carbon-customs/home.webp", alt: "", width: 1600, height: 1000 } },
 ];
@@ -16,6 +16,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
+  alternateName: profile.fullName,
   jobTitle: "Information Technology student",
   affiliation: { "@type": "CollegeOrUniversity", name: "Siam University" },
   address: { "@type": "PostalAddress", addressLocality: "Bangkok", addressCountry: "TH" },

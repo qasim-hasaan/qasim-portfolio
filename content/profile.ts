@@ -7,17 +7,22 @@ export const profile = {
   location: "Bangkok, Thailand",
   timeZone: "Asia/Bangkok",
   email: "qasimhasaan1@gmail.com",
-  links: [{ label: "GitHub", href: "https://github.com/qasim-hasaan" }],
+  fullName: "Qasim Ahmad Hasaan",
+  links: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/qasim-h-55a774424/" },
+    { label: "GitHub", href: "https://github.com/qasim-hasaan" },
+    { label: "Instagram", href: "https://www.instagram.com/zantder_hasaan/" },
+  ],
   description:
     "Qasim Hasaan is an Information Technology student at Siam University in Bangkok, building websites and applications. Open to internships.",
 };
 
 export const education = [
   {
-    title: "Bachelor of Information Technology",
+    title: "BSc in Information Technology",
     place: "Siam University, Bangkok",
     period: "Jan 2024 — Dec 2027 (expected)",
-    note: "Current GPA 3.71",
+    note: "GPA 3.71. Starting my fourth year in January 2027.",
   },
   {
     title: "General Educational Development (GED)",
@@ -36,13 +41,13 @@ export const experience = [
   },
   {
     title: "Academic Instructor & Student Development Assistant",
-    place: "",
+    place: "Private work, Bangkok",
     period: "2022",
     text: "Supported Thai and international students through English instruction, GED mentoring and classroom communication, in diverse learning environments.",
   },
   {
     title: "Content Creation & Management",
-    place: "",
+    place: "Private work, Bangkok",
     period: "2020",
     text: "Made and managed multimedia content for academic and creative projects, using design tools and shared, organised workflows.",
   },
@@ -63,6 +68,7 @@ export const skills: { group: string; note: string; items: { name: string; proje
       { name: "Testing with node:test & Playwright", projects: ["carbon-customs", "studyspot"] },
       { name: "Git, GitHub & Vercel", projects: ["carbon-customs", "studyspot"] },
       { name: "User research & personas", projects: ["pawpal"] },
+      { name: "Mobile UI mockups & design systems", projects: ["pawpal"] },
     ],
   },
   {

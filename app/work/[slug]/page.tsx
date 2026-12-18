@@ -98,7 +98,7 @@ function Block({ s }: { s: Section }) {
             <Figure
               key={shot.src}
               shot={shot}
-              sizes={s.layout === "wide" ? "(max-width: 900px) 100vw, 92vw" : s.layout === "pair" ? "(max-width: 900px) 100vw, 46vw" : "(max-width: 900px) 46vw, 24vw"}
+              sizes={s.layout === "wide" ? "(max-width: 900px) 100vw, 92vw" : s.layout === "pair" ? "(max-width: 900px) 100vw, 46vw" : s.layout === "strip" ? "(max-width: 900px) 62vw, 22vw" : "(max-width: 900px) 46vw, 24vw"}
             />
           ))}
         </div>
@@ -133,6 +133,12 @@ export default async function CaseStudy({ params }: Props) {
             <dt>Status</dt>
             <dd>{p.status}</dd>
           </div>
+          {p.role && (
+            <div>
+              <dt>My role</dt>
+              <dd>{p.role}</dd>
+            </div>
+          )}
           <div className="cs-stack">
             <dt>Tools & methods</dt>
             <dd>{p.stack.join(", ")}</dd>
