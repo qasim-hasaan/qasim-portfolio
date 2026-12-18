@@ -19,7 +19,6 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  alternateName: profile.fullName,
   jobTitle: "Information Technology student",
   affiliation: { "@type": "CollegeOrUniversity", name: "Siam University" },
   address: { "@type": "PostalAddress", addressLocality: "Bangkok", addressCountry: "TH" },

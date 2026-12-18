@@ -2,7 +2,6 @@
 
 export const profile = {
   name: "Qasim Hasaan",
-  fullName: "Qasim Ahmad Hasaan",
   role: "IT student & creative developer",
   location: "Bangkok, Thailand",
   timeZone: "Asia/Bangkok",
