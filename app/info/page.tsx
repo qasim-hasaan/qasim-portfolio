@@ -35,7 +35,7 @@ export default function Info() {
         </figure>
         <div className="info-copy">
           <p className="lead">
-            I’m Qasim (Qasim Ahmad Hasaan in full), an Information Technology student at Siam University in Bangkok.
+            I’m Qasim, an Information Technology student at Siam University in Bangkok.
           </p>
           <p>
             Most of what I learn starts with something I’m curious about. Sometimes that becomes a website, sometimes an
