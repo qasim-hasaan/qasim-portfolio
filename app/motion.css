@@ -1,0 +1,1233 @@
+/* =========================================================
+   Motion system
+
+   One identity in three voices:
+   TYPE rises through masks (headings, lines, labels that wipe in);
+   IMAGERY arrives like prints and spreads (an overlay retracts, the
+   picture settles from a slight scale, prints are dealt and shuffled);
+   INTERACTION answers at once (rollovers, arrows, accent lines).
+
+   Entrance states only exist under html.motion, which the head script
+   sets before first paint unless the visitor prefers reduced motion,
+   and removes again if the app never starts. Without it every element
+   renders as written. Reveals use the individual `translate`, `scale`
+   and `rotate` properties, hovers use `transform`, so the two never
+   fight over one property. Each element animates once per visit.
+   ========================================================= */
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* entrances */
+  --ease-edit: cubic-bezier(0.65, 0, 0.35, 1); /* editorial moves, masks, lines */
+  --ease-quick: cubic-bezier(0.16, 1, 0.3, 1); /* feedback */
+  --ease-print: cubic-bezier(0.3, 1.22, 0.55, 1); /* prints: a touch of inertia */
+
+  --d-micro: 220ms;
+  --d-link: 300ms;
+  --d-hover: 400ms;
+  --d-text: 620ms;
+  --d-image: 900ms;
+  --t-stack: 700ms; /* print moves */
+  --stagger: 80ms;
+
+  /* reveal knobs; case studies retune them per project */
+  --mask-d: var(--d-text);
+  --img-d: var(--d-image);
+  --img-ease: var(--ease-edit);
+  --img-scale: 1.06;
+  --flow-step: 220ms;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes mask-up {
+  from {
+    translate: 0 140%;
+  }
+}
+@keyframes draw {
+  from {
+    background-size: 0 1px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- up: one element rises and fades in ---------- */
+html.motion [data-reveal~="up"]:not(.in) {
+  opacity: 0;
+}
+html.motion [data-reveal~="up"].in {
+  animation: rise-in var(--d-text) var(--ease) var(--delay, 0ms) backwards;
+}
+
+/* ---------- kids: children follow one another (masked children excepted) ---------- */
+html.motion [data-reveal~="kids"]:not(.in) > :not(:has(> .m)) {
+  opacity: 0;
+}
+html.motion [data-reveal~="kids"].in > :not(:has(> .m)) {
+  animation: rise-in var(--d-text) var(--ease) calc(var(--delay, 0ms) + var(--i, 0) * var(--stagger)) backwards;
+}
+
+/* ---------- mask: text rises through a clip (.m) ---------- */
+.m,
+.w {
+  display: inline-block;
+}
+:is(html.motion [data-reveal~="mask"], html.motion [data-reveal~="kids"]) .m {
+  clip-path: inset(-0.2em -0.25em -0.22em -0.25em);
+}
+:is(html.motion [data-reveal~="mask"], html.motion [data-reveal~="kids"]) .m > span {
+  display: inline-block;
+}
+:is(html.motion [data-reveal~="mask"], html.motion [data-reveal~="kids"]):not(.in) .m > span {
+  translate: 0 140%;
+}
+:is(html.motion [data-reveal~="mask"], html.motion [data-reveal~="kids"]).in .m > span {
+  animation: mask-up var(--mask-d) var(--mask-ease, var(--ease)) calc(var(--delay, 0ms) + var(--i, 0) * var(--stagger) + var(--j, 0) * 90ms) backwards;
+}
+/* once risen, the clip opens so descenders, italics and focus rings are never cut */
+:is(html.motion [data-reveal~="mask"], html.motion [data-reveal~="kids"]).in .m {
+  clip-path: inset(-100vmax);
+  transition: clip-path 0s calc(var(--delay, 0ms) + var(--mask-d) + 600ms);
+}
+
+/* ---------- lines: a paragraph rises line by line (words numbered --l by Motion) ---------- */
+html.motion [data-reveal~="lines"] .w {
+  clip-path: inset(-0.3em -0.3em 0 -0.3em);
+}
+html.motion [data-reveal~="lines"] .w > span {
+  display: inline-block;
+}
+html.motion [data-reveal~="lines"]:not(.in) .w > span {
+  translate: 0 1.15em;
+}
+html.motion [data-reveal~="lines"].in .w > span {
+  animation: line-up 600ms var(--ease) calc(var(--delay, 0ms) + var(--l, 0) * 75ms) backwards;
+}
+/* the serif phrase finishes softer */
+html.motion [data-reveal~="lines"].in em .w > span {
+  animation: line-up-soft 860ms var(--ease) calc(var(--delay, 0ms) + var(--l, 0) * 75ms + 60ms) backwards;
+}
+html.motion [data-reveal~="lines"].in .w {
+  clip-path: inset(-100vmax);
+  transition: clip-path 0s calc(var(--delay, 0ms) + 1600ms);
+}
+@keyframes line-up {
+  from {
+    translate: 0 1.15em;
+  }
+}
+@keyframes line-up-soft {
+  from {
+    translate: 0 1.15em;
+    opacity: 0.3;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
+/* ---------- wipe: small labels uncover left to right ---------- */
+html.motion [data-reveal~="wipe"]:not(.in) {
+  clip-path: inset(-20% 100% -20% 0);
+}
+html.motion [data-reveal~="wipe"].in {
+  animation: wipe-in 720ms var(--ease-edit) var(--delay, 0ms) backwards;
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+/* ---------- image: a neutral overlay retracts, the picture settles from a slight scale ---------- */
+html.motion [data-reveal~="image"] {
+  position: relative;
+  overflow: hidden;
+}
+html.motion [data-reveal~="image"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg-2);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 100% 50%; /* to-right: retracts toward the right edge */
+}
+html.motion [data-reveal~="to-left"]::before {
+  transform-origin: 0 50%;
+}
+html.motion [data-reveal~="to-top"]::before {
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+html.motion [data-reveal~="image"]:not(.in)::before {
+  transform: none;
+}
+html.motion [data-reveal~="image"].in::before {
+  animation: wipe-x var(--img-d) var(--img-ease) calc(var(--delay, 0ms) + var(--i, 0) * 110ms) backwards;
+}
+html.motion [data-reveal~="to-top"].in::before {
+  animation-name: wipe-y;
+}
+html.motion [data-reveal~="image"]:not(.in) img {
+  scale: var(--img-scale);
+}
+html.motion [data-reveal~="image"].in img {
+  animation: img-settle calc(var(--img-d) * 1.3) var(--ease) calc(var(--delay, 0ms) + var(--i, 0) * 110ms) backwards;
+}
+@keyframes wipe-x {
+  from {
+    transform: none;
+  }
+}
+@keyframes wipe-y {
+  from {
+    transform: none;
+  }
+}
+@keyframes img-settle {
+  from {
+    scale: var(--img-scale);
+  }
+}
+/* captions follow their image */
+html.motion figure:has(> [data-reveal~="image"]:not(.in)) > figcaption {
+  opacity: 0;
+}
+html.motion figure:has(> [data-reveal~="image"].in) > figcaption {
+  animation: rise-in 500ms var(--ease) calc(var(--delay, 0ms) + var(--i, 0) * 110ms + var(--img-d) * 0.6) backwards;
+}
+.zoom::after {
+  z-index: 2;
+}
+
+/* ---------- dividers draw left to right ---------- */
+/* rule / rows: every child's bottom border; line-top / line-bottom: the element's own */
+html.motion :is([data-reveal~="rule"], [data-reveal~="rows"]) > * {
+  border-bottom-color: transparent;
+  background-image: linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+html.motion :is([data-reveal~="rule"], [data-reveal~="rows"]):not(.in) > * {
+  background-size: 0 1px;
+}
+html.motion :is([data-reveal~="rule"], [data-reveal~="rows"]).in > * {
+  animation: draw 1000ms var(--ease-edit) calc(var(--delay, 0ms) + var(--i, 0) * 100ms) backwards;
+}
+html.motion :is([data-reveal~="line-top"], [data-reveal~="line-bottom"]) {
+  background-image: linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+html.motion [data-reveal~="line-top"] {
+  border-top-color: transparent;
+  background-position: 0 0;
+}
+html.motion [data-reveal~="line-bottom"] {
+  border-bottom-color: transparent;
+  background-position: 0 100%;
+}
+html.motion :is([data-reveal~="line-top"], [data-reveal~="line-bottom"]):not(.in) {
+  background-size: 0 1px;
+}
+html.motion :is([data-reveal~="line-top"], [data-reveal~="line-bottom"]).in {
+  animation: draw 1100ms var(--ease-edit) var(--delay, 0ms) backwards;
+}
+
+/* rows: the line draws, then the date, the title and the details settle in that order */
+html.motion [data-reveal~="rows"]:not(.in) > * > * {
+  opacity: 0;
+}
+html.motion [data-reveal~="rows"].in > * > * {
+  animation: rise-in 560ms var(--ease) calc(var(--delay, 0ms) + var(--i, 0) * 110ms + 120ms + var(--k, 2) * 70ms) backwards;
+}
+.rows .when {
+  --k: 0;
+}
+.rows .row-title,
+.cs-list dt {
+  --k: 1;
+}
+.rows .note {
+  --k: 3;
+}
+
+/* ---------- print: a photograph laid down (info portrait) ---------- */
+/* visible from the first frame (it is the page's largest image, so it must paint at once);
+   only its placement, tilt and shadow settle */
+html.motion [data-reveal~="print"]:not(.in) {
+  translate: 12px 18px;
+  rotate: -3.5deg;
+}
+html.motion [data-reveal~="print"].in {
+  animation: print-settle 950ms var(--ease-print) var(--delay, 120ms) backwards;
+}
+html.motion [data-reveal~="print"]:not(.in) figcaption {
+  opacity: 0;
+}
+html.motion [data-reveal~="print"].in figcaption {
+  animation: rise-in 500ms var(--ease) 800ms backwards;
+}
+@keyframes print-settle {
+  from {
+    translate: 12px 18px;
+    rotate: -3.5deg;
+    box-shadow:
+      0 0 0 1px rgb(var(--shadow) / 0.04),
+      0 36px 60px -26px rgb(var(--shadow) / 0.5);
+  }
+}
+
+/* =========================================================
+   Header and navigation
+   ========================================================= */
+html.motion .site-header {
+  animation: header-in 420ms var(--ease) backwards;
+}
+@keyframes header-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* rollover: the label leaves upward, its copy arrives from below */
+.roll {
+  display: inline-grid;
+  clip-path: inset(0 -0.3em);
+}
+.roll > span {
+  grid-area: 1 / 1;
+  transition: translate var(--d-link) var(--ease-quick);
+}
+.roll > span + span {
+  translate: 0 100%;
+}
+:is(a, button):is(:hover, :focus-visible) > .roll > span {
+  translate: 0 -100%;
+}
+:is(a, button):is(:hover, :focus-visible) > .roll > span + span {
+  translate: none;
+}
+
+/* the current page keeps an accent mark; page transitions carry it between items */
+.site-header nav a[aria-current]::after {
+  opacity: 0;
+}
+.nav-mark {
+  position: absolute;
+  left: var(--s2);
+  right: var(--s2);
+  bottom: 9px;
+  height: 1px;
+  background: var(--accent);
+  view-transition-name: nav-mark;
+}
+@media (max-width: 359px) {
+  .nav-mark {
+    left: 6px;
+    right: 6px;
+  }
+}
+/* home link: a short accent underline, no repeat of the typed name */
+.wordmark {
+  position: relative;
+}
+.wordmark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 9px;
+  width: 1.1em;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--d-link) var(--ease);
+}
+.wordmark:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* rolling digits: the clock, the print counter, counts */
+.digits {
+  display: inline-flex;
+  clip-path: inset(0 -0.1em);
+}
+.digit {
+  display: inline-block;
+}
+html.motion .digit {
+  animation: digit-up 420ms var(--ease) backwards;
+}
+html.motion .digits.down .digit {
+  animation-name: digit-down;
+}
+@keyframes digit-up {
+  from {
+    translate: 0 90%;
+    opacity: 0;
+  }
+}
+@keyframes digit-down {
+  from {
+    translate: 0 -90%;
+    opacity: 0;
+  }
+}
+
+/* arrows answer in their own direction */
+.arrow-ne,
+.arrow-e,
+.arrow-up {
+  display: inline-block;
+  transition: translate var(--d-link) var(--ease-quick);
+}
+:is(a, button):is(:hover, :focus-visible) .arrow-ne {
+  translate: 2px -2px;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow-e {
+  translate: 4px 0;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow-up {
+  translate: 0 -3px;
+}
+/* an underline that grows in from the left */
+.u-in {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size var(--d-link) var(--ease-edit),
+    color var(--t-micro) var(--ease);
+}
+.u-in:is(:hover, :focus-visible) {
+  background-size: 100% 1px;
+}
+
+/* =========================================================
+   Home: hero
+   ========================================================= */
+/* timeline: the first visit of a session runs the full typed opening; later visits a short one */
+.hero {
+  overflow-x: clip; /* prints being dealt or dragged never widen a phone's page */
+  --h-text: 220ms;
+  --h-facts: 340ms;
+  --h-ctrl: 420ms;
+}
+html.intro .hero {
+  --h-text: 1000ms;
+  --h-facts: 1200ms;
+  --h-ctrl: 1350ms;
+}
+.hero-intro {
+  --delay: var(--h-text);
+}
+.hero-facts {
+  --delay: var(--h-facts);
+  --stagger: 90ms;
+}
+
+/* the name: typed on the first visit, a short rise otherwise */
+.hero-name {
+  position: relative;
+}
+html.motion:not(.intro) .hero-name .line > span {
+  animation: name-rise 650ms var(--ease) backwards;
+}
+html.motion:not(.intro) .hero-name .l2 > span {
+  animation-delay: 60ms;
+}
+@keyframes name-rise {
+  from {
+    translate: 0 35%;
+  }
+}
+/* hidden until typed; shown anyway if the typing script never starts */
+html.type-intro .hero-name .line > span {
+  clip-path: inset(-25% 100% -25% -10%);
+  animation: type-failsafe 0s 3.5s forwards;
+}
+html.type-intro .hero-name.typing .line > span {
+  animation: none;
+}
+@keyframes type-failsafe {
+  to {
+    clip-path: none;
+  }
+}
+.type-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max(2px, 0.013em);
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition:
+    translate 80ms var(--ease-quick),
+    scale 260ms var(--ease-edit),
+    opacity 200ms var(--ease);
+}
+.hero-name.cursor-on .type-cursor {
+  opacity: 1;
+}
+/* the line change is a carriage return: out, across unseen, back in at the surname */
+.hero-name.cursor-jump .type-cursor {
+  opacity: 0;
+  transition:
+    opacity 100ms var(--ease),
+    translate 0s 120ms;
+}
+.hero-name.cursor-blink .type-cursor {
+  animation: blink 420ms steps(1, end);
+}
+.hero-name.cursor-gone .type-cursor {
+  scale: 1 0.08;
+  opacity: 0;
+  transition:
+    scale 240ms var(--ease-edit),
+    opacity 160ms var(--ease) 140ms;
+}
+.hero-name.typed .type-cursor {
+  opacity: 0;
+}
+@keyframes blink {
+  25%,
+  75% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* availability: the dot breathes while on screen, the link gets a short underline */
+html.motion .avail-dot.live {
+  animation: breathe 3s var(--ease-edit) infinite;
+}
+@keyframes breathe {
+  50% {
+    scale: 1.12;
+    opacity: 0.86;
+  }
+}
+.avail-text {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--d-link) var(--ease-edit);
+}
+.hero-facts a:is(:hover, :focus-visible) .avail-text {
+  background-size: 100% 1px;
+}
+
+/* =========================================================
+   Print stack
+   ========================================================= */
+/* the opening deal: prints are laid down one by one, bottom first */
+html.motion .stack.deal .print {
+  animation: deal var(--deal-d, 650ms) var(--ease-print) calc(var(--deal-at, 120ms) + var(--k) * var(--deal-step, 60ms)) backwards;
+}
+html.motion .stack.deal .print > a {
+  animation: shadow-settle calc(var(--deal-d, 650ms) + 250ms) var(--ease) calc(var(--deal-at, 120ms) + var(--k) * var(--deal-step, 60ms)) backwards;
+}
+html.intro .stack.deal .print {
+  --deal-d: 850ms;
+  --deal-at: 650ms;
+  --deal-step: 75ms;
+}
+html.motion .stack.deal .stack-ctrl {
+  animation: rise-in 500ms var(--ease) var(--h-ctrl, 420ms) backwards;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(calc(var(--x) * 2 + 12px), calc(var(--y) * 2 - 14px)) rotate(calc(var(--r) * 2)) scale(1.04);
+  }
+  /* opaque early, so prints never ghost through one another while they settle */
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes shadow-settle {
+  from {
+    box-shadow:
+      0 0 0 1px rgb(var(--shadow) / 0.04),
+      0 30px 48px -20px rgb(var(--shadow) / 0.35);
+  }
+}
+
+/* mouse over the deck: it opens a little, the top print lifts, the deck tilts toward the pointer */
+.stack-prints {
+  transition: transform 700ms var(--ease);
+}
+.stack-prints.spread {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.stack-prints.spread .print {
+  --sp: 1.6;
+  --spr: 1.22;
+}
+.stack-prints.spread .print.top {
+  --lift: -6px;
+}
+.print > a {
+  transition: box-shadow var(--t-stack) var(--ease);
+}
+.stack-prints.spread .print.top > a {
+  box-shadow:
+    0 0 0 1px rgb(var(--shadow) / 0.06),
+    0 2px 4px rgb(var(--shadow) / 0.1),
+    0 24px 36px -16px rgb(var(--shadow) / 0.45);
+}
+
+/* next: the top print lifts, slides aside, passes under the deck and settles at the back;
+   the order changes at the swap point (PrintStack), so the others move forward meanwhile */
+.stack-prints .print.to-back {
+  animation: to-back var(--t-stack) var(--ease-edit);
+}
+@keyframes to-back {
+  22% {
+    transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) - 8px)) rotate(var(--r)) scale(1.025);
+    z-index: 40;
+  }
+  50% {
+    transform: translate(-50%, -50%) translate(calc(var(--x) + var(--dir) * 12%), calc(var(--y) - 4%)) rotate(calc(var(--r) + var(--dir) * 6deg));
+    z-index: 40;
+  }
+  56%,
+  100% {
+    z-index: 0;
+  }
+}
+/* previous: the bottom print is drawn out from under the deck and laid on top */
+.stack-prints .print.to-front {
+  animation: to-front var(--t-stack) var(--ease-edit);
+}
+@keyframes to-front {
+  0% {
+    transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + 8px)) rotate(var(--r)) scale(0.952);
+    z-index: 0;
+  }
+  45% {
+    transform: translate(-50%, -50%) translate(calc(var(--x) - 12%), calc(var(--y) - 4%)) rotate(calc(var(--r) - 6deg));
+    z-index: 0;
+  }
+  52%,
+  100% {
+    z-index: 40;
+  }
+}
+.stack-btns button {
+  transition:
+    background-color var(--t-micro) var(--ease),
+    color var(--t-micro) var(--ease),
+    scale 120ms var(--ease-quick);
+}
+.stack-btns button span {
+  display: inline-block;
+  transition: translate var(--d-micro) var(--ease-quick);
+}
+.stack-btns button:first-child:is(:hover, :focus-visible) span {
+  translate: -3px 0;
+}
+.stack-btns button:last-child:is(:hover, :focus-visible) span {
+  translate: 3px 0;
+}
+.stack-btns button:active {
+  scale: 0.9;
+}
+
+/* =========================================================
+   Home: selected work index
+   ========================================================= */
+html.motion [data-reveal~="wipe"].in .head-count {
+  display: inline-block;
+  animation: digit-up 500ms var(--ease) 450ms backwards;
+}
+/* rows: line, number, title through its mask, then the details */
+html.motion [data-reveal~="index"] .index-title {
+  clip-path: inset(-0.2em -0.3em -0.25em -0.3em);
+}
+html.motion [data-reveal~="index"] .index-title > span {
+  display: inline-block;
+}
+html.motion [data-reveal~="index"]:not(.in) .index-title > span {
+  translate: 0 140%;
+}
+html.motion [data-reveal~="index"]:not(.in) :is(.index-no, .index-disc, .index-type, .index-year, .index-arrow) {
+  opacity: 0;
+}
+html.motion [data-reveal~="index"].in .index-title > span {
+  animation: mask-up 720ms var(--ease) calc(var(--i, 0) * 95ms + 140ms) backwards;
+}
+html.motion [data-reveal~="index"].in .index-no {
+  animation: digit-up 520ms var(--ease) calc(var(--i, 0) * 95ms + 60ms) backwards;
+}
+html.motion [data-reveal~="index"].in :is(.index-disc, .index-type, .index-year, .index-arrow) {
+  animation: rise-in 560ms var(--ease) calc(var(--i, 0) * 95ms + 280ms) backwards;
+}
+html.motion [data-reveal~="index"].in .index-title {
+  clip-path: inset(-100vmax);
+  transition:
+    clip-path 0s 1.4s,
+    color var(--t-nav) var(--ease),
+    transform var(--d-hover) var(--ease);
+}
+@media (min-width: 1024px) {
+  .index li {
+    position: relative;
+  }
+  /* the active row: an accent line runs along it, title steps right, number warms, arrow turns */
+  .index li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 450ms var(--ease-edit);
+  }
+  .index li.active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .index li.active .index-title {
+    transform: translateX(8px);
+  }
+  .index-no {
+    transition: color var(--d-micro) var(--ease);
+  }
+  .index li.active .index-no {
+    color: var(--accent);
+  }
+  .index li.active .index-arrow {
+    transform: translate(2px, -2px) rotate(-45deg);
+  }
+}
+/* touch: a short response on press */
+@media (hover: none) {
+  .index-row {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .index-title {
+    transition:
+      transform var(--d-micro) var(--ease-quick),
+      color var(--d-micro) var(--ease);
+  }
+  .index-row:active .index-title {
+    transform: translateX(6px);
+    color: var(--accent);
+  }
+}
+/* preview: the frame opens through a mask; between rows only the picture crossfades */
+.index-preview {
+  clip-path: inset(100% -48px -48px -48px);
+  transition: clip-path 420ms var(--ease-edit);
+}
+.index-preview.on {
+  clip-path: inset(-48px);
+}
+.preview-card {
+  transition:
+    opacity 260ms var(--ease),
+    transform 450ms var(--ease);
+}
+
+/* =========================================================
+   Home: about, ink follows the reading
+   ========================================================= */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.motion:not(.calm) .about-lead .ph {
+      color: var(--muted); /* 4.97:1, still readable before it inks */
+      animation: ink linear both;
+      animation-timeline: view();
+      animation-range: cover calc(16% + var(--k) * 8%) cover calc(30% + var(--k) * 8%);
+    }
+    html.motion:not(.calm) .about-lead em.ph {
+      background: linear-gradient(var(--accent), var(--accent)) 0 94% / 0 1px no-repeat;
+      animation-name: ink-em;
+    }
+  }
+}
+@keyframes ink {
+  to {
+    color: var(--fg);
+  }
+}
+@keyframes ink-em {
+  70% {
+    color: var(--fg);
+    background-size: 0 1px;
+  }
+  to {
+    color: var(--fg);
+    background-size: 100% 1px;
+  }
+}
+
+/* =========================================================
+   Work page
+   ========================================================= */
+html.motion .page-title .count .digit {
+  animation-delay: 520ms;
+}
+.feature-media a {
+  position: relative;
+}
+.feature-media img {
+  transition: transform 650ms var(--ease);
+}
+.feature-media a:hover img {
+  transform: scale(1.025);
+}
+.view-chip {
+  position: absolute;
+  left: var(--s4);
+  bottom: var(--s4);
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--fg);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity var(--d-micro) var(--ease),
+    translate var(--d-link) var(--ease-quick);
+}
+.feature-media a:hover .view-chip {
+  opacity: 1;
+  translate: none;
+}
+.feature-media.phones .view-chip {
+  display: none;
+}
+.feature:has(.feature-media a:hover) .feature-title a {
+  color: var(--accent);
+}
+.feature:has(.feature-media a:hover) .text-link {
+  color: var(--accent);
+}
+.feature:has(.feature-media a:hover) .text-link span {
+  transform: translateX(4px);
+}
+/* a little depth while scrolling, inside each composition, on large screens only */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    html.motion:not(.calm) .feature-media.pair a:last-child {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    html.motion:not(.calm) .feature-media.phones a:nth-child(even) {
+      animation: drift-sm linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 28px;
+  }
+  to {
+    translate: 0 -28px;
+  }
+}
+@keyframes drift-sm {
+  from {
+    translate: 0 14px;
+  }
+  to {
+    translate: 0 -14px;
+  }
+}
+
+/* =========================================================
+   Info
+   ========================================================= */
+.info-portrait {
+  transition: transform 550ms var(--ease);
+}
+.info-portrait:hover {
+  transform: rotate(-0.6deg);
+}
+/* a short accent marker beside the row being read */
+.rows li {
+  position: relative;
+}
+.rows li::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: calc(var(--s4) + 0.75em);
+  width: 8px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-link) var(--ease-quick);
+}
+.rows li:is(:hover, :focus-within)::before {
+  transform: scaleX(1);
+}
+/* recognition: the certificate being looked at is marked */
+.rows li:has(.zoom-cert) {
+  transition: background-color var(--d-link) var(--ease);
+}
+.rows li:has(.zoom-cert:is(:hover, :focus-visible)) {
+  background-color: color-mix(in srgb, var(--bg-2) 55%, transparent);
+}
+.rows li:has(.zoom-cert:is(:hover, :focus-visible)) .row-title {
+  color: var(--accent);
+}
+.row-title {
+  transition: color var(--d-micro) var(--ease);
+}
+
+/* =========================================================
+   Case studies: one structure, a tempo per project
+   ========================================================= */
+/* Carbon Customs: slow, mechanical, cinematic */
+.case[data-theme="dark"] {
+  --mask-d: 950ms;
+  --mask-ease: var(--ease-edit);
+  --img-d: 1150ms;
+  --img-scale: 1.07;
+  --stagger: 110ms;
+  --flow-step: 260ms;
+}
+/* wide screenshots open like a showroom shutter rising */
+html.motion .case[data-theme="dark"] .cs-wide [data-reveal~="image"].in::before {
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  animation-name: wipe-y;
+}
+/* StudySpot: quick, orderly, functional */
+.case[data-theme="paper"] {
+  --mask-d: 560ms;
+  --img-d: 720ms;
+  --img-scale: 1.04;
+  --stagger: 70ms;
+  --flow-step: 180ms;
+}
+.case[data-theme="paper"] .cs-name::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 0.14em;
+  background: var(--accent);
+  transform-origin: left;
+}
+html.motion .case[data-theme="paper"] .cs-name:not(.in)::after {
+  transform: scaleX(0);
+}
+html.motion .case[data-theme="paper"] .cs-name.in::after {
+  animation: grow-x 480ms var(--ease-quick) 520ms backwards;
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* PawPal: warm and gentle; the mockups cascade in and lift under the pointer */
+.case[data-theme="warm"] {
+  --mask-d: 760ms;
+  --img-d: 950ms;
+  --img-ease: var(--ease);
+  --stagger: 95ms;
+}
+html.motion .case[data-theme="warm"] :is(.cs-phones, .cs-strip) [data-reveal~="image"]::before {
+  display: none;
+}
+html.motion .case[data-theme="warm"] :is(.cs-phones, .cs-strip) [data-reveal~="image"] img {
+  scale: none;
+  animation: none;
+}
+html.motion .case[data-theme="warm"] :is(.cs-phones, .cs-strip) figure:has(> [data-reveal~="image"]:not(.in)) {
+  opacity: 0;
+}
+html.motion .case[data-theme="warm"] :is(.cs-phones, .cs-strip) figure:has(> [data-reveal~="image"].in) {
+  animation: mock-in 780ms var(--ease) calc(var(--i, 0) * 95ms) backwards;
+}
+.case[data-theme="warm"] :is(.cs-phones, .cs-strip) figure:nth-child(even) {
+  --tilt: -1.2deg;
+}
+@keyframes mock-in {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    rotate: var(--tilt, 1.2deg);
+  }
+}
+.case[data-theme="warm"] :is(.cs-phones, .cs-strip) .zoom {
+  border-radius: 16px;
+  transition:
+    transform var(--d-hover) var(--ease),
+    box-shadow var(--d-hover) var(--ease);
+}
+.case[data-theme="warm"] :is(.cs-phones, .cs-strip) .zoom:is(:hover, :focus-visible) {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 40px -24px rgb(var(--shadow) / 0.5);
+}
+
+/* cover: the case study's opening image */
+.cover-frame {
+  position: relative;
+}
+
+/* the flow: each step's line draws in turn, an accent marker travels along, then its text */
+html.motion [data-reveal~="flow"] > li {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--fg), var(--fg));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 1px;
+}
+html.motion [data-reveal~="flow"]:not(.in) > li {
+  background-size: 0 1px;
+}
+html.motion [data-reveal~="flow"]:not(.in) > li > *,
+html.motion [data-reveal~="flow"]:not(.in) > li::after {
+  opacity: 0;
+}
+html.motion [data-reveal~="flow"].in > li {
+  animation: draw 700ms var(--ease-edit) calc(var(--i, 0) * var(--flow-step)) backwards;
+}
+html.motion [data-reveal~="flow"].in > li > * {
+  animation: rise-in 520ms var(--ease) calc(var(--i, 0) * var(--flow-step) + 260ms) backwards;
+}
+html.motion [data-reveal~="flow"].in > li::after {
+  animation: fade-in 400ms var(--ease) calc(var(--i, 0) * var(--flow-step) + 500ms) backwards;
+}
+html.motion [data-reveal~="flow"] > li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 28px;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+}
+html.motion [data-reveal~="flow"]:not(.in) > li::before {
+  transform: scaleX(0);
+}
+html.motion [data-reveal~="flow"].in > li::before {
+  animation: grow-x 420ms var(--ease-quick) calc(var(--i, 0) * var(--flow-step) + 380ms) backwards;
+}
+
+/* reading progress: a hairline along the top of long case studies */
+.read-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .read-progress {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+.cs-next-title .arrow-e {
+  transition: translate var(--d-hover) var(--ease-quick);
+}
+.cs-next:is(:hover, :focus-visible) .cs-next-title .arrow-e {
+  translate: 0.12em 0;
+}
+
+/* =========================================================
+   Lightbox
+   ========================================================= */
+html {
+  scrollbar-gutter: stable;
+}
+html:has(dialog[open]) {
+  overflow: hidden; /* lock the page behind; released the moment the dialog closes */
+}
+.lightbox::backdrop {
+  transition: opacity 360ms var(--ease-edit);
+}
+html.motion .lightbox[open]::backdrop {
+  animation: fade-in 420ms var(--ease);
+}
+.lightbox.closing::backdrop {
+  opacity: 0;
+}
+
+/* =========================================================
+   Contact
+   ========================================================= */
+/* the closing line: words rise, then the serif phrase, then its accent colour warms in */
+html.motion .contact-title:not(.in) em {
+  color: var(--fg);
+}
+html.motion .contact-title.in em {
+  animation: accent-in 900ms var(--ease) 650ms backwards;
+}
+@keyframes accent-in {
+  from {
+    color: var(--fg);
+  }
+}
+.contact-email > a {
+  transition:
+    background-size var(--t-nav) var(--ease),
+    color var(--t-micro) var(--ease),
+    translate var(--d-link) var(--ease-quick);
+}
+.contact-email > a:hover {
+  translate: 4px 0;
+}
+html.motion .contact-email:not(.in) > a {
+  background-size: 0 2px;
+}
+html.motion .contact-email[data-reveal].in > a.email {
+  animation:
+    rise-in var(--d-text) var(--ease) var(--delay, 0ms) backwards,
+    underline-in 900ms var(--ease-edit) calc(var(--delay, 0ms) + 380ms) backwards;
+}
+@keyframes underline-in {
+  from {
+    background-size: 0 2px;
+  }
+}
+/* copy: the sheets give way to a drawn check, only on a real copy */
+.copy-btn {
+  gap: var(--s2);
+  transition:
+    border-color var(--t-micro) var(--ease),
+    color var(--t-micro) var(--ease),
+    scale 120ms var(--ease-quick);
+}
+.copy-btn:active {
+  scale: 0.96;
+}
+.copy-icon {
+  flex: none;
+  overflow: visible;
+}
+.copy-sheets {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 160ms var(--ease),
+    scale 220ms var(--ease-quick);
+}
+.copy-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 320ms var(--ease) 80ms;
+}
+.copy-btn[data-done] .copy-sheets {
+  opacity: 0;
+  scale: 0.6;
+}
+.copy-btn[data-done] .copy-check {
+  stroke-dashoffset: 0;
+}
+.calm-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  transition: color var(--t-micro) var(--ease);
+}
+.calm-btn:hover,
+.calm-btn[aria-pressed="true"] {
+  color: var(--fg);
+}
+
+/* =========================================================
+   Page transitions (View Transitions API; components/PageTransitions)
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header {
+    view-transition-name: site-header; /* stays put while the page changes */
+  }
+  ::view-transition-group(*) {
+    animation-duration: 560ms;
+    animation-timing-function: var(--ease-edit);
+  }
+  /* the page lifts away, the next one arrives and runs its own entrance */
+  ::view-transition-old(root) {
+    animation: vt-out 300ms var(--ease-edit) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-in 440ms var(--ease) 80ms both;
+  }
+  /* a shared project image travels instead; the page only crossfades under it */
+  html[data-vt="shared"]::view-transition-old(root) {
+    animation: vt-fade 240ms ease both reverse;
+  }
+  html[data-vt="shared"]::view-transition-new(root) {
+    animation: vt-fade 360ms ease 120ms both;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    clip-path: inset(10% 0 0 0);
+  }
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* =========================================================
+   Paused and reduced motion
+   ========================================================= */
+html.calm .avail-dot {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}

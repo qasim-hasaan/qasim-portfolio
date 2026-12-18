@@ -563,10 +563,11 @@ button {
   left: 50%;
   top: 50%;
   width: var(--pw);
-  transform: translate(-50%, -50%) translate(calc(var(--x) + var(--dx, 0px)), calc(var(--y) + var(--dy, 0px))) rotate(var(--r));
-  transition:
-    transform var(--t-stack) var(--ease),
-    opacity var(--t-stack) var(--ease);
+  /* own offset and rotation, opened by --sp/--spr on hover, nudged back by depth --d, moved by drag --dx/--dy */
+  transform: translate(-50%, -50%)
+    translate(calc(var(--x) * var(--sp, 1) + var(--dx, 0px)), calc(var(--y) * var(--sp, 1) + var(--dy, 0px) + var(--d, 0) * 2px + var(--lift, 0px)))
+    rotate(calc(var(--r) * var(--spr, 1))) scale(calc(1 - var(--d, 0) * 0.012));
+  transition: transform var(--t-stack) var(--ease);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -581,32 +582,6 @@ button {
 .print.dragging {
   transition: none;
   cursor: grabbing;
-}
-.print.leaving {
-  animation: print-out var(--t-stack) var(--ease) forwards;
-}
-.print.entering {
-  animation: print-in var(--t-stack) var(--ease);
-}
-.print.settling {
-  animation: fade-in 300ms var(--ease);
-}
-@keyframes print-out {
-  to {
-    transform: translate(-50%, -50%) translate(calc(var(--x) + var(--dir, 1) * 70%), calc(var(--y) + 4%)) rotate(calc(var(--r) + var(--dir, 1) * 8deg));
-    opacity: 0;
-  }
-}
-@keyframes print-in {
-  from {
-    transform: translate(-50%, -50%) translate(calc(var(--x) - 60%), calc(var(--y) + 4%)) rotate(calc(var(--r) - 8deg));
-    opacity: 0;
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
 }
 .print > a {
   display: block;
@@ -1345,9 +1320,6 @@ button {
 .lightbox figcaption button:hover {
   color: var(--accent);
 }
-html.motion .lightbox[open] {
-  animation: fade-in 300ms var(--ease);
-}
 
 /* figures */
 .cs-figures > ul {
@@ -1728,70 +1700,5 @@ html.motion .lightbox[open] {
   }
   .contact-links {
     grid-column: 1 / 6;
-  }
-}
-
-/* =========================================================
-   Motion
-   ========================================================= */
-.page-enter {
-  /* backwards, not both: a filled transform would make this the containing block of fixed elements (the index preview) */
-  animation: page-slide 400ms var(--ease) backwards;
-}
-/* movement only: content is painted from the first frame, so it never sits invisible */
-@keyframes page-slide {
-  from {
-    transform: translateY(12px);
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-html.motion .hero-name .line > span {
-  animation: rise 650ms var(--ease) both;
-}
-html.motion .hero-name .l2 > span {
-  animation-delay: 60ms;
-}
-@keyframes rise {
-  from {
-    transform: translateY(35%);
-  }
-}
-html.motion .hero .stack,
-html.motion .hero-intro,
-html.motion .hero-facts {
-  animation: page-in 600ms 150ms var(--ease) both;
-}
-html.motion [data-reveal] {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity var(--t-enter) var(--ease),
-    transform var(--t-enter) var(--ease);
-  /* failsafe: show anyway if the observer never runs */
-  animation: reveal-failsafe 0s 3s forwards;
-}
-html.motion [data-reveal].in {
-  opacity: 1;
-  transform: none;
-  animation: none;
-}
-@keyframes reveal-failsafe {
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
   }
 }

@@ -4,7 +4,9 @@ import { profile } from "@/content/profile";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Contact } from "@/components/Contact";
 import { Motion } from "@/components/Motion";
+import { PageTransitions } from "@/components/PageTransitions";
 import "./globals.css";
+import "./motion.css";
 
 const sans = Archivo({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap", preload: false });
@@ -24,6 +26,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+const HEAD = `(function(){var c=document.documentElement.classList;try{if(localStorage.getItem("calm"))c.add("calm")}catch(e){}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;c.add("motion");
+try{if(location.pathname==="/"&&!sessionStorage.getItem("typed"))c.add("intro","type-intro")}catch(e){}
+setTimeout(function(){if(!window.__motion)c.remove("motion","intro","type-intro")},4000)})()`;
+
 export const viewport: Viewport = { themeColor: "#F3F1EB", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,12 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        {/* Set before first paint so revealed elements never flash; skipped under reduced motion. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')",
-          }}
-        />
+        {/* Before first paint, so nothing flashes: html.motion turns the entrance states on (not under
+            reduced motion), html.intro + type-intro mark the first homepage visit of the session (typed
+            name), html.calm is the saved "pause decorative motion" choice. If the app script has not
+            started within 4s, motion is switched off so every element shows as written. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD }} />
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
@@ -48,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Contact />
         <Motion />
+        <PageTransitions />
       </body>
     </html>
   );

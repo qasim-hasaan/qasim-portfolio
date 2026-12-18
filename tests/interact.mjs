@@ -31,7 +31,7 @@ for (let i = 0; i < 10; i++) await p.getByRole("button", { name: "Next print" })
 await p.waitForTimeout(900);
 assert.match((await count()).replace(/\s/g, ""), /^0[1-5]\/05$/);
 assert.equal(await p.locator(".print.top").count(), 1);
-assert.equal(await p.locator(".print.leaving, .print.entering").count(), 0);
+assert.equal(await p.locator(".print.to-back, .print.to-front").count(), 0);
 console.log("ok  rapid clicks: deck consistent at", (await count()).replace(/\s/g, ""));
 
 // 3. keyboard arrows on the focused print, focus follows the new top print
@@ -74,15 +74,15 @@ const row = p.locator(".index-row").first();
 await row.scrollIntoViewIfNeeded();
 await p.waitForTimeout(1000); // let smooth scrolling finish
 const rb = await row.boundingBox();
-await p.mouse.move(1380, rb.y + 10, { steps: 4 });
-await p.mouse.move(1385, rb.y + 12, { steps: 4 });
+await p.mouse.move(rb.x + rb.width - 15, rb.y + 10, { steps: 4 }); // near the right edge: the preview must flip inside
+await p.mouse.move(rb.x + rb.width - 10, rb.y + 12, { steps: 4 });
 await p.waitForTimeout(600);
 assert.equal(await p.locator(".preview-card.on").count(), 1);
 const pb = await p.locator(".index-preview").boundingBox();
 assert.ok(pb.x >= 0 && pb.x + pb.width <= 1440 && pb.y >= 0 && pb.y + pb.height <= 900, `preview inside viewport: ${JSON.stringify(pb)}`);
 console.log("ok  hover preview shows one card, kept inside the viewport near the edge");
 await p.goto(base + "/work/studyspot", { waitUntil: "networkidle" });
-assert.equal(await p.locator('nav a[aria-current]').textContent(), "Work");
+assert.equal(await p.locator('nav a[aria-current]').getAttribute("href"), "/work");
 console.log("ok  nav marks Work on a case study");
 
 // 7. contact anchor from a case study, copy email
@@ -107,13 +107,13 @@ const cert = p.getByRole("button", { name: /View certificate/ }).first();
 await cert.click();
 await p.locator("dialog.lightbox[open] img").waitFor({ timeout: 5000 });
 await p.keyboard.press("Escape");
-assert.equal(await p.locator("dialog.lightbox[open]").count(), 0);
+await p.waitForFunction(() => !document.querySelector("dialog.lightbox[open]"), null, { timeout: 2000 }); // the close is animated
 assert.ok(await cert.evaluate((el) => el === document.activeElement), "focus returns to the button");
 await p.goto(base + "/work/carbon-customs", { waitUntil: "networkidle" });
 await p.getByRole("button", { name: /Enlarge image/ }).first().click();
 await p.locator("dialog.lightbox[open] img").waitFor({ timeout: 5000 });
 await p.getByRole("button", { name: /Close/ }).click();
-assert.equal(await p.locator("dialog.lightbox[open]").count(), 0);
+await p.waitForFunction(() => !document.querySelector("dialog.lightbox[open]"), null, { timeout: 2000 }); // the close is animated
 console.log("ok  certificate and screenshot viewers open and close");
 
 // 10. back/forward and 404
@@ -136,7 +136,7 @@ console.log("ok  no page or console errors");
 for (const path of ["/", "/work", "/info", "/work/carbon-customs", "/work/studyspot", "/work/pawpal", "/nope"]) {
   await p.goto(base + path, { waitUntil: "networkidle" });
   await p.evaluate(() => document.querySelectorAll("[data-reveal]").forEach((e) => e.classList.add("in")));
-  await p.waitForTimeout(800);
+  await p.waitForTimeout(2200); // staggered entrances (footer links, captions) finish by ~1.5s
   const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   violations.forEach((v) => console.log("axe", path, v.id, v.nodes.length, v.nodes[0].target.join(" ")));
   console.log(violations.length ? "FAIL" : "ok ", "axe", path);
