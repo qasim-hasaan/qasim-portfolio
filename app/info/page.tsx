@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { education, experience, recognition, skills } from "@/content/profile";
 import { getProject } from "@/content/projects";
+import { Certificates } from "@/components/Certificates";
 
 export const metadata: Metadata = {
   title: "Info",
@@ -107,19 +108,7 @@ export default function Info() {
 
       <section className="section info-block" aria-labelledby="rec">
         <h2 id="rec" className="mono label">Recognition</h2>
-        <ul className="rows recognition">
-          {recognition.map((r) => (
-            <li key={r.title + r.detail} data-reveal>
-              <span className="row-title">
-                {r.detail}
-                <em className="dim"> — {r.title}</em>
-              </span>
-              <span>{r.issuer}</span>
-              <span className="mono">{r.year}</span>
-              <span className="mono dim">{r.category}</span>
-            </li>
-          ))}
-        </ul>
+        <Certificates items={recognition} />
       </section>
     </div>
   );

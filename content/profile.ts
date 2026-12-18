@@ -100,6 +100,7 @@ export const recognition = [
     issuer: "Siam University International College",
     year: "2024",
     category: "Involvement",
+    image: { src: "/info/certificates/suicsc-cultural-night-2024.webp", width: 1500, height: 1049 },
   },
   {
     title: "Certificate of Participation",
@@ -107,5 +108,6 @@ export const recognition = [
     issuer: "Language Center, International College, Siam University",
     year: "2024",
     category: "Writing",
+    image: { src: "/info/certificates/lcic-story-writing-2024.webp", width: 1273, height: 898 },
   },
 ];

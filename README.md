@@ -50,7 +50,7 @@ tests/                browser checks
 ## Updating content
 
 - **New project:** add an entry to `projects` in `content/projects.ts` and put its screenshots in `public/work/<slug>/`. The home index, `/work`, the case-study route, the next-project link and the sitemap pick it up. A case study is a list of sections: `text`, `list`, `images` (`wide`, `pair`, `phones`), `figures` and `flow`. Without a `cover` image the project is shown typographically.
-- **New certificate or award:** add it to `recognition` in `content/profile.ts`. Only add what a document supports.
+- **New certificate or award:** add it to `recognition` in `content/profile.ts` with its image in `public/info/certificates/`. Only add what a document supports.
 - **New skill:** add it to a group in `skills`; `projects` links it to case studies by slug.
 - **Home prints:** the `prints` list at the top of `app/page.tsx`; the last one starts on top.
 
@@ -61,7 +61,7 @@ Pushes to `main` deploy to production through the Vercel Git integration; other 
 ## Content and privacy
 
 - Every claim on the site comes from Qasim's CV, certificates, his repositories or his own description. Projects are labelled for what they are (concept business, working prototype, unbuilt research).
-- No source documents are in this repository: no CV, certificate scans, phone number or address. Certificate images are not published because they carry signatures; only their facts are listed.
+- No CV, phone number or address is in this repository. Certificates are shown as web copies in `public/info/certificates/`, published at Qasim's request.
 
 ## Credits
 

@@ -813,12 +813,6 @@ html.motion .hero-name .line-2 span {
 .row-title em {
   font-weight: 400;
 }
-.recognition li > :last-child {
-  grid-column: auto;
-}
-.recognition li {
-  grid-template-columns: 3fr 3fr 0.8fr 0.8fr;
-}
 .skills {
   grid-column: 4 / 13;
   display: grid;
@@ -1081,8 +1075,7 @@ html.motion [data-reveal].in {
     display: none;
   }
   .cs-list dl > div,
-  .rows li,
-  .recognition li {
+  .rows li {
     grid-template-columns: 1fr;
   }
   .rows li > :last-child {
@@ -1112,5 +1105,70 @@ html.motion [data-reveal].in {
   }
   .stack-prints {
     margin-top: 28px;
+  }
+}
+
+/* ---------- certificates ---------- */
+.certs {
+  grid-column: 4 / 13;
+  border-top: 1px solid var(--line);
+}
+.certs li {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  padding: clamp(24px, 3vw, 40px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.cert-print {
+  background: var(--print);
+  padding: 8px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08), 0 12px 30px -14px rgb(0 0 0 / 0.35);
+  transform: rotate(var(--r));
+  transition: transform 0.4s var(--ease);
+  cursor: zoom-in;
+}
+.cert-print:hover {
+  transform: rotate(0deg) scale(1.03);
+}
+.cert-text {
+  display: grid;
+  gap: 4px;
+}
+.cert-open {
+  justify-self: start;
+  margin-top: 10px;
+}
+.cert-dialog {
+  max-width: min(92vw, 1200px);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  background: var(--print);
+  color: var(--ink);
+}
+.cert-dialog::backdrop {
+  background: rgb(16 16 16 / 0.72);
+}
+.cert-dialog img {
+  width: 100%;
+  max-height: calc(92vh - 48px);
+  object-fit: contain;
+}
+.cert-dialog figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+}
+@media (max-width: 900px) {
+  .certs {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .certs li {
+    grid-template-columns: 1fr;
   }
 }

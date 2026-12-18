@@ -48,6 +48,14 @@ await p.keyboard.press("Tab");
 assert.equal(await p.evaluate(() => document.activeElement.textContent), "Skip to content");
 console.log("ok  first tab stop is the skip link");
 
+// 5b. certificate viewer opens with the image and closes with Escape
+await p.goto(base + "/info", { waitUntil: "networkidle" });
+await p.getByRole("button", { name: /View certificate/ }).first().click();
+assert.ok(await p.locator("dialog.cert-dialog[open] img").isVisible());
+await p.keyboard.press("Escape");
+assert.equal(await p.locator("dialog.cert-dialog[open]").count(), 0);
+console.log("ok  certificate viewer opens and closes");
+
 // 6. axe on every page
 for (const path of ["/", "/work", "/info", "/work/carbon-customs", "/work/studyspot", "/work/pawpal"]) {
   await p.goto(base + path, { waitUntil: "networkidle" });
