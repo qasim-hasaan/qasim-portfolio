@@ -7,8 +7,7 @@ import { Digits } from "./Reveal";
 export type Print = {
   href: string;
   title: string;
-  caption: string;
-  portrait?: boolean;
+  portrait?: boolean; // pinned, with no caption
   image: { src: string; width: number; height: number };
 };
 
@@ -42,7 +41,7 @@ export function PrintStack({ prints }: { prints: Print[] }) {
   const timers = useRef<number[]>([]);
 
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const announce = (i: number) => setSaid(`Print ${i + 1} of ${n}: ${prints[i].title}, ${prints[i].caption}`);
+  const announce = (i: number) => setSaid(`Print ${i + 1} of ${n}: ${prints[i].title}`);
   const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
 
   // depth 0 = top
@@ -215,7 +214,7 @@ export function PrintStack({ prints }: { prints: Print[] }) {
                 }}
                 onClick={onClick}
                 draggable={false}
-                aria-label={`${p.title}: ${p.caption}. Print ${i + 1} of ${n}`}
+                aria-label={`${p.title}. Print ${i + 1} of ${n}`}
               >
                 <Image
                   src={p.image.src}
@@ -227,9 +226,11 @@ export function PrintStack({ prints }: { prints: Print[] }) {
                   {...(i === 0 ? { priority: true } : { loading: "eager" as const })}
                   draggable={false}
                 />
-                <span className="print-caption mono" aria-hidden="true">
-                  {p.title} — {p.caption}
-                </span>
+                {!p.portrait && (
+                  <span className="print-caption mono" aria-hidden="true">
+                    {p.title}
+                  </span>
+                )}
               </Link>
             </li>
           );

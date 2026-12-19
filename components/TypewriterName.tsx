@@ -2,10 +2,12 @@
 import { useEffect, useRef } from "react";
 
 // Fixed timing, so every first visit types the same deliberate way (ms).
-const START = 100;
-const FIRST = [92, 78, 100, 84]; // gaps between the letters of the first name
-const PAUSE = 230; // before the surname; the cursor travels during it
-const LAST = [96, 74, 88, 70, 104];
+// Uneven on purpose, like a person typing: quick runs and small hesitations.
+const START = 250;
+const FIRST = [170, 130, 215, 150]; // gaps between the letters of the first name
+const GAP = 160; // after the last letter of a word
+const PAUSE = 400; // before the surname; the cursor travels during it
+const LAST = [165, 120, 200, 145, 230];
 const HOLD = 420; // cursor blinks after the last letter
 const GONE = 300; // cursor contracts and fades
 
@@ -97,9 +99,9 @@ export function TypewriterName({ first, last }: { first: string; last: string })
       for (let n = 1; n <= lines[0].edges.length - 1; n++) {
         const k = n;
         at(t, () => show(0, k));
-        t += FIRST[n - 1] ?? 85;
+        t += FIRST[n - 1] ?? GAP;
       }
-      t += PAUSE - 85;
+      t += PAUSE - GAP;
       at(t - PAUSE * 0.7, () => {
         h.classList.add("cursor-jump");
         show(1, 0);
@@ -108,7 +110,7 @@ export function TypewriterName({ first, last }: { first: string; last: string })
       for (let n = 1; n <= lines[1].edges.length - 1; n++) {
         const k = n;
         at(t, () => show(1, k));
-        t += LAST[n - 1] ?? 85;
+        t += LAST[n - 1] ?? GAP;
       }
       at(t, () => h.classList.add("cursor-blink"));
       at(t + HOLD, () => h.classList.add("cursor-gone"));

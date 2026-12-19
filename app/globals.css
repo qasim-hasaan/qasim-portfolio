@@ -575,6 +575,25 @@ button {
   /* a little taller than a landscape print: 3:4 image at 0.5 of the width */
   width: calc(var(--pw) * 0.5);
 }
+.print.portrait > a {
+  padding-bottom: 7px; /* no caption: an even white border */
+}
+/* a red push pin holding the portrait down */
+.print.portrait::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a80 0 12%, #e53935 38%, #9e1b1b 100%);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.35),
+    2px 4px 5px -1px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
 .print.top {
   touch-action: pan-y;
   cursor: grab;

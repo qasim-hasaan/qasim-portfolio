@@ -8,11 +8,10 @@ import { Words } from "@/components/Reveal";
 
 // prints[0] starts on top
 const prints: Print[] = [
-  { href: "/info", title: "Qasim", caption: "portrait", portrait: true, image: { src: "/info/qasim-portrait.webp", width: 1000, height: 1327 } },
-  { href: "/work/carbon-customs", title: "Carbon Customs", caption: "homepage", image: { src: "/work/carbon-customs/home.webp", width: 2880, height: 1800 } },
-  { href: "/work/studyspot", title: "StudySpot", caption: "seat booking", image: { src: "/work/studyspot/home.webp", width: 2880, height: 1800 } },
-  { href: "/work/pawpal", title: "PawPal", caption: "app mockups", image: { src: "/work/pawpal/cover.webp", width: 1600, height: 1000 } },
-  { href: "/work/carbon-customs", title: "Carbon Customs", caption: "3D configurator", image: { src: "/work/carbon-customs/configurator.webp", width: 1600, height: 1000 } },
+  { href: "/info", title: "Qasim", portrait: true, image: { src: "/info/qasim-portrait.webp", width: 1000, height: 1327 } },
+  { href: "/work/carbon-customs", title: "Carbon Customs", image: { src: "/work/carbon-customs/home.webp", width: 2880, height: 1800 } },
+  { href: "/work/studyspot", title: "StudySpot", image: { src: "/work/studyspot/home.webp", width: 2880, height: 1800 } },
+  { href: "/work/pawpal", title: "PawPal", image: { src: "/work/pawpal/cover.webp", width: 1600, height: 1000 } },
 ];
 
 const jsonLd = {
