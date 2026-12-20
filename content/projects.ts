@@ -40,7 +40,7 @@ const phone = (dir: string, name: string, alt: string, caption?: string): Shot =
     ? { src: `/work/pawpal/${name}.webp`, alt, caption, width: 780, height: 1688 }
     : { src: `/work/${dir}/${name}.webp`, alt, caption, width: 600, height: 1298 };
 
-const ccHome = desktop("carbon-customs", "home", "Carbon Customs homepage: a real-time render of a red Ferrari 458 behind the headline Engineered Obsession", undefined, 2880, 1800);
+export const ccHome = desktop("carbon-customs", "home-studio", "Carbon Customs homepage showing a red Ferrari 458 Spider, the Engineered Obsession headline and an Enter Studio button", undefined, 1440, 900);
 const ccConfig = desktop("carbon-customs", "configurator", "Customization studio: the 3D Ferrari 458 with exterior colour, paint finish and carbon-fibre part options", "Studio — real-time 3D configurator: paint, finish, wheels, interior");
 const ssHome = desktop("studyspot", "home", "StudySpot homepage: the headline Find a seat before you leave the lecture hall, a search box and a live campus map of open seats", undefined, 2880, 1800);
 const ssList = desktop("studyspot", "home-2", "Study spaces list with type, open seats, Wi-Fi and outlet filters and cards with seat plans", "Study spaces — filters, sort and seat plans");
