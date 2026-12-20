@@ -60,7 +60,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Design and development, solo, with Claude Code",
     summary:
-      "A showroom, workshop booking and staff platform for an invented automotive business, with a real-time 3D configurator and a working backend.",
+      "A showroom and workshop platform for a concept automotive business, with a real-time Ferrari 458 configurator, service booking and a staff dashboard.",
     theme: "dark",
     tech: [
       { group: "Front end", items: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "three.js", "GSAP"] },
@@ -69,6 +69,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: "Live site", href: "https://carbon-customs-iota.vercel.app" },
+      { label: "Try the 3D studio", href: "https://carbon-customs-iota.vercel.app/configurator" },
       { label: "Repository", href: "https://github.com/qasim-hasaan/carbon-customs" },
     ],
     cover: ccHome,
@@ -95,7 +96,8 @@ export const projects: Project[] = [
         kind: "list",
         label: "What is built",
         items: [
-          { term: "Showroom", text: "Search, filters, sort and paging run on the server. Vehicle pages with gallery and the 3D configurator." },
+          { term: "3D studio", text: "Configure the Ferrari 458’s paint, carbon-fibre trim, wheels and interior. Switch camera angles, toggle the lights and open the doors or bonnet. A shareable link restores the selected finishes." },
+          { term: "Showroom", text: "Browse vehicle galleries and narrow the inventory with server-side search, filters and sorting." },
           { term: "Booking", text: "Pick services, see free times per day, request a slot. The request holds a bay and stays pending until staff confirm it." },
           { term: "Custom builds", text: "Categories, budget, target date and up to five reference photos, resized in the browser before upload." },
           { term: "Staff admin", text: "Bookings, inquiries, quotes, customers, inventory, opening hours, staff, email outbox and an audit log." },
