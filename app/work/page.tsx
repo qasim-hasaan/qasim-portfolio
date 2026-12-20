@@ -76,7 +76,7 @@ export default function Work() {
                       alt=""
                       width={s.width}
                       height={s.height}
-                      sizes={kind === "wide" ? "(max-width: 1023px) 100vw, 94vw" : kind === "pair" ? "(max-width: 1023px) 100vw, 62vw" : "(max-width: 600px) 44vw, (max-width: 1023px) 22vw, 15vw"}
+                      sizes={kind === "phones" ? "(max-width: 600px) 44vw, (max-width: 1023px) 22vw, 15vw" : "(max-width: 1023px) 100vw, 62vw"}
                       priority={i === 0 && n === 0}
                     />
                     {n === 0 && <span className="view-chip mono">View project</span>}

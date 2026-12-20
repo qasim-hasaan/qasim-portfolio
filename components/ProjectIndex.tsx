@@ -84,21 +84,15 @@ export function ProjectIndex({ rows }: { rows: Row[] }) {
               onBlur={leave}
             >
               <span className="index-thumb" aria-hidden="true" data-reveal="image to-top">
-                <Image src={p.cover.src} alt="" width={p.cover.width} height={p.cover.height} sizes="92vw" />
+                <Image src={p.cover.src} alt="" width={p.cover.width} height={p.cover.height} sizes="(min-width: 1024px) 15vw, 92vw" />
               </span>
-              <span className="index-no mono">{String(i + 1).padStart(2, "0")}</span>
               <span className="index-title">
                 <span>{p.title}</span>
               </span>
               <span className="index-disc">{p.discipline}</span>
-              <span className="index-type mono">{p.type}</span>
-              <span className="index-year mono">
-                {p.year ?? (
-                  <>
-                    <span aria-hidden="true">—</span>
-                    <span className="visually-hidden">Year not listed</span>
-                  </>
-                )}
+              <span className="index-meta mono">
+                <span>{p.type}</span>
+                {p.year && <span>{p.year}</span>}
               </span>
               <span className="index-arrow" aria-hidden="true">
                 →

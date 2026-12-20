@@ -37,7 +37,6 @@ export default function Info() {
             sizes="(max-width: 600px) 60vw, (max-width: 1023px) 34vw, 30vw"
             priority
           />
-          <figcaption className="mono">Qasim — studio portrait</figcaption>
         </figure>
         <div className="info-copy" data-reveal="kids" style={{ "--delay": "200ms" } as React.CSSProperties}>
           <p className="lead">

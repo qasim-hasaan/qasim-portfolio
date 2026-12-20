@@ -654,11 +654,7 @@ html.motion .stack.deal .stack-ctrl {
 /* =========================================================
    Home: selected work index
    ========================================================= */
-html.motion [data-reveal~="wipe"].in .head-count {
-  display: inline-block;
-  animation: digit-up 500ms var(--ease) 450ms backwards;
-}
-/* rows: line, number, title through its mask, then the details */
+/* Rows: title through its mask, then the details. */
 html.motion [data-reveal~="index"] .index-title {
   clip-path: inset(-0.2em -0.3em -0.25em -0.3em);
 }
@@ -668,16 +664,13 @@ html.motion [data-reveal~="index"] .index-title > span {
 html.motion [data-reveal~="index"]:not(.in) .index-title > span {
   translate: 0 140%;
 }
-html.motion [data-reveal~="index"]:not(.in) :is(.index-no, .index-disc, .index-type, .index-year, .index-arrow) {
+html.motion [data-reveal~="index"]:not(.in) :is(.index-disc, .index-meta, .index-arrow) {
   opacity: 0;
 }
 html.motion [data-reveal~="index"].in .index-title > span {
   animation: mask-up 720ms var(--ease) calc(var(--i, 0) * 95ms + 140ms) backwards;
 }
-html.motion [data-reveal~="index"].in .index-no {
-  animation: digit-up 520ms var(--ease) calc(var(--i, 0) * 95ms + 60ms) backwards;
-}
-html.motion [data-reveal~="index"].in :is(.index-disc, .index-type, .index-year, .index-arrow) {
+html.motion [data-reveal~="index"].in :is(.index-disc, .index-meta, .index-arrow) {
   animation: rise-in 560ms var(--ease) calc(var(--i, 0) * 95ms + 280ms) backwards;
 }
 html.motion [data-reveal~="index"].in .index-title {
@@ -691,7 +684,7 @@ html.motion [data-reveal~="index"].in .index-title {
   .index li {
     position: relative;
   }
-  /* the active row: an accent line runs along it, title steps right, number warms, arrow turns */
+  /* The active row gets an accent rule and a small title and arrow movement. */
   .index li::after {
     content: "";
     position: absolute;
@@ -710,12 +703,6 @@ html.motion [data-reveal~="index"].in .index-title {
   }
   .index li.active .index-title {
     transform: translateX(8px);
-  }
-  .index-no {
-    transition: color var(--d-micro) var(--ease);
-  }
-  .index li.active .index-no {
-    color: var(--accent);
   }
   .index li.active .index-arrow {
     transform: translate(2px, -2px) rotate(-45deg);

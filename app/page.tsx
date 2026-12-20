@@ -34,14 +34,17 @@ export default function Home() {
           <PrintStack prints={prints} />
           <div className="hero-text">
             <p className="hero-intro" data-reveal="lines">
-              <Words text="I’m Qasim, an IT student at Siam University in Bangkok. I build websites and applications, and I’m especially interested in how design decisions shape" />{" "}
+              <Words text="I’m Qasim, an IT student at Siam University in Bangkok. I design and build web projects, from a campus seat finder to a" />{" "}
               <em>
-                <Words text="the way people use them." />
+                <Words text="real-time 3D car studio." />
               </em>
             </p>
             <ul className="hero-facts mono" data-reveal="kids">
-              <li>Studying Information Technology</li>
-              <li>Siam University, Bangkok</li>
+              <li>
+                <a className="hero-work-link" href="#work">
+                  View selected work <span aria-hidden="true">↓</span>
+                </a>
+              </li>
               <li>
                 <a href="#contact">
                   <span className="avail-dot" aria-hidden="true" data-ambient />
@@ -56,7 +59,7 @@ export default function Home() {
       <section id="work" className="section" aria-labelledby="work-title">
         <header className="section-head" data-reveal="line-bottom">
           <h2 id="work-title" className="mono label" data-reveal="wipe">
-            Selected work <span className="head-count">({String(projects.length).padStart(2, "0")})</span>
+            Selected work
           </h2>
           <Link className="mono text-link" href="/work" data-reveal="up" style={{ "--delay": "200ms" } as React.CSSProperties}>
             All work <span aria-hidden="true">→</span>
