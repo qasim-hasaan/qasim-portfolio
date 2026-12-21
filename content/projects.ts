@@ -41,7 +41,7 @@ const phone = (dir: string, name: string, alt: string, caption?: string): Shot =
 };
 
 export const ccHome = desktop("carbon-customs", "home-studio", "Carbon Customs homepage showing a red Ferrari 458 Spider, the Engineered Obsession headline and an Enter Studio button", undefined, 1440, 900);
-const ccConfig = desktop("carbon-customs", "studio-paint", "Carbon Customs studio showing the Ferrari 458 Spider, camera controls and paint and finish swatches", "The 3D studio with paint swatches and camera controls", 1440, 900);
+const ccConfig = desktop("carbon-customs", "studio-paint", "Carbon Customs studio showing the Ferrari 458 Spider in the green Verde 27 livery with ivory stripes and a 27 roundel, beside livery, paint and finish options", "The 3D studio: six livery editions, paint swatches and camera controls", 1440, 900);
 export const ssHome = desktop("studyspot", "campus-map", "StudySpot homepage with a search box and a campus map showing simulated open seats in each room", undefined, 1440, 900);
 const ssList = desktop("studyspot", "study-spaces", "Study spaces cards with seat plans, open-seat counts and individual update times", "Each study space shows its own seat count and update time", 1440, 900);
 const ssDetail = desktop("studyspot", "room-seats", "Business School Atrium details with simulated seats, opening hours, facilities and the booking panel", "Room details and the booking panel", 1440, 900);
@@ -96,7 +96,7 @@ export const projects: Project[] = [
         kind: "list",
         label: "What is built",
         items: [
-          { term: "3D studio", text: "Configure the Ferrari 458 Spider’s paint, carbon-fibre trim, wheels and interior. Paint swatches preview each finish. Switch camera angles, toggle the lights, or open the doors and bonnet. A shareable link restores the selected finishes." },
+          { term: "3D studio", text: "Configure the Ferrari 458 Spider’s livery, paint, carbon-fibre trim, wheels and interior. Six livery editions bring their paint and graphics in one step, and the four featured on the homepage open in the studio as chosen. Paint swatches preview each finish. Switch camera angles, toggle the lights, or open the doors and bonnet. A shareable link restores the selected finishes." },
           { term: "Showroom", text: "Browse vehicle galleries and narrow the inventory with server-side search, filters and sorting." },
           { term: "Booking", text: "Pick services, see free times per day, request a slot. The request holds a bay and stays pending until staff confirm it." },
           { term: "Custom builds", text: "Categories, budget, target date and up to five reference photos, resized in the browser before upload." },
@@ -127,7 +127,7 @@ export const projects: Project[] = [
         kind: "list",
         label: "Challenges & solutions",
         items: [
-          { term: "A model without UVs", text: "The car model had no usable texture coordinates, so carbon fibre and leather are projected onto it in the shader (triplanar mapping). It also had no brake calipers; those are generated in code." },
+          { term: "A model without UVs", text: "The car model had no usable texture coordinates, so carbon fibre and leather are projected onto it in the shader (triplanar mapping). Livery graphics are projected too, from a three-view atlas sampled in the body’s own coordinates, so they stay on the doors and bonnet when they open. It also had no brake calipers; those are generated in code." },
           { term: "Loading the viewer", text: "The studio shows a render first and loads the 3D viewer on request. If WebGL is unavailable or the viewer fails, the render stays visible and the interface explains the issue." },
           { term: "Local development", text: "No environment variables needed: the same API runs locally against PGlite, Postgres compiled to WebAssembly, and the tests use it in memory." },
           { term: "Honesty", text: "Every form says the business is a concept and nothing is sold. Sample inventory is labelled, external photos are credited on a credits page." },
@@ -151,6 +151,7 @@ export const projects: Project[] = [
         label: "What I learned",
         items: [
           { term: "Load heavy things on demand", text: "A poster and a button cost almost nothing; a 3D engine on first load costs everyone, including people who never open it." },
+          { term: "Draw only when something changes", text: "The studio first redrew every frame, even standing still. Now it draws only while something moves, so an idle page leaves the graphics card alone, and the browser tests pass on build machines that have none." },
           { term: "Write the rules down", text: "Conventions written in CLAUDE.md give every AI-assisted change the same starting point." },
           { term: "Test against the real thing", text: "The API tests run on a real Postgres engine, so they exercise the same SQL the live site runs." },
         ],

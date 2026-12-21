@@ -16,20 +16,20 @@ const count = () => p.locator(".stack-count").textContent();
 const topHref = () => p.locator(".print.top a").getAttribute("href");
 
 // 1. stack: next, previous, and only the top print is focusable
-assert.equal((await count()).replace(/\s/g, ""), "01/05");
+assert.equal((await count()).replace(/\s/g, ""), "01/04");
 assert.equal(await p.locator(".print:not([inert])").count(), 1, "only the top print is interactive");
 await p.getByRole("button", { name: "Next print" }).click();
 await p.waitForTimeout(700);
-assert.equal((await count()).replace(/\s/g, ""), "02/05");
+assert.equal((await count()).replace(/\s/g, ""), "02/04");
 await p.getByRole("button", { name: "Previous print" }).click();
 await p.waitForTimeout(700);
-assert.equal((await count()).replace(/\s/g, ""), "01/05");
+assert.equal((await count()).replace(/\s/g, ""), "01/04");
 console.log("ok  stack: next and previous update the counter; one focusable print");
 
 // 2. rapid input cannot corrupt the deck: ten fast clicks leave a valid, single top print
 for (let i = 0; i < 10; i++) await p.getByRole("button", { name: "Next print" }).click({ delay: 10 });
 await p.waitForTimeout(900);
-assert.match((await count()).replace(/\s/g, ""), /^0[1-5]\/05$/);
+assert.match((await count()).replace(/\s/g, ""), /^0[1-4]\/04$/);
 assert.equal(await p.locator(".print.top").count(), 1);
 assert.equal(await p.locator(".print.to-back, .print.to-front").count(), 0);
 console.log("ok  rapid clicks: deck consistent at", (await count()).replace(/\s/g, ""));
