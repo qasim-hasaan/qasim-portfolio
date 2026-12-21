@@ -246,12 +246,12 @@ export const projects: Project[] = [
     slug: "pawpal",
     title: "PawPal",
     discipline: "Product research & UX",
-    type: "University team project",
+    type: "Solo university project",
     status: "Research and design concept",
     context: "Siam University",
-    role: "Developer, in a team of six",
+    role: "Product research and UX design",
     summary:
-      "A pet-care companion for busy young owners, researched and designed by a six-person university team: surveys and interviews first, then 38 high-fidelity mobile mockups.",
+      "A pet-care concept for busy young owners, shaped by surveys and interviews and explored through 38 high-fidelity mobile mockups.",
     theme: "warm",
     tech: [
       { group: "Research", items: ["Surveys", "Interviews", "Personas"] },
@@ -271,24 +271,24 @@ export const projects: Project[] = [
         label: "The problem",
         title: "Looking after a pet’s health, in one place.",
         body: [
-          "PawPal is a concept for managing a pet’s health, wellbeing and everyday care. The team set out to understand what owners and professionals need before deciding what an app should do.",
-          "The brief we arrived at: a warm pet journal crossed with an organised daily planner, for owners in their twenties who treat their pets as family.",
+          "PawPal is a concept for managing a pet’s health, wellbeing and everyday care. I started by researching what pet owners and professionals need from a care app.",
+          "The brief was to combine a pet journal and a daily planner for owners in their twenties who treat their pets as family.",
         ],
       },
       {
         kind: "figures",
         label: "Research",
         items: [
-          { value: "06", label: "Team members", note: "A six-person university project team" },
           { value: "04", label: "Surveys", note: "Four surveys into pet-care requirements" },
           { value: "03", label: "Interviews", note: "Three interviews with professionals" },
+          { value: "02", label: "Ownership scenarios", note: "Daily care for a cat and a husky" },
         ],
       },
       {
         kind: "text",
         label: "My role",
         body: [
-          "I was a developer in a six-person team. The research, the personas and the product planning were team work; this page describes what the team produced.",
+          "I took PawPal from research through design. I conducted surveys and interviews, developed personas, planned the product flows and created the design system and mobile mockups with Google Stitch.",
         ],
       },
       {
@@ -334,7 +334,7 @@ export const projects: Project[] = [
         label: "What I learned",
         items: [
           { term: "Questions before screens", text: "Surveys and interviews decided what the app should cover before anyone drew a layout." },
-          { term: "Be clear about who did what", text: "Separating team work from my own part, and naming the tools used, keeps a project honest." },
+          { term: "Make room for interruptions", text: "Snoozing a reminder lets owners adjust the day without losing track of a care task." },
         ],
       },
     ],
