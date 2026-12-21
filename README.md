@@ -2,6 +2,8 @@
 
 Personal portfolio of Qasim Hasaan, Information Technology student at Siam University, Bangkok.
 
+[Visit the portfolio](https://qasim-portfolio-seven.vercel.app) · [Browse the case studies](https://qasim-portfolio-seven.vercel.app/work)
+
 An editorial archive: an oversized name beside a deck of photographic prints (counter, previous/next, swipe and arrow keys), a project index with a preview that stays inside the viewport, a visual Work collection, case studies with their own palette (dark for Carbon Customs, paper for StudySpot, warm for PawPal) and enlargeable screenshots, and an Info page.
 
 ## Stack

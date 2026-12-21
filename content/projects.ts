@@ -35,16 +35,16 @@ const desktop = (dir: string, name: string, alt: string, caption?: string, w = 1
   width: w,
   height: h,
 });
-const phone = (dir: string, name: string, alt: string, caption?: string): Shot =>
-  dir === "pawpal"
-    ? { src: `/work/pawpal/${name}.webp`, alt, caption, width: 780, height: 1688 }
-    : { src: `/work/${dir}/${name}.webp`, alt, caption, width: 600, height: 1298 };
+const phone = (dir: string, name: string, alt: string, caption?: string): Shot => {
+  const large = dir === "pawpal" || dir === "studyspot";
+  return desktop(dir, name, alt, caption, large ? 780 : 600, large ? 1688 : 1298);
+};
 
 export const ccHome = desktop("carbon-customs", "home-studio", "Carbon Customs homepage showing a red Ferrari 458 Spider, the Engineered Obsession headline and an Enter Studio button", undefined, 1440, 900);
-const ccConfig = desktop("carbon-customs", "configurator", "Customization studio: the 3D Ferrari 458 with exterior colour, paint finish and carbon-fibre part options", "Studio — real-time 3D configurator: paint, finish, wheels, interior");
-const ssHome = desktop("studyspot", "home", "StudySpot homepage: the headline Find a seat before you leave the lecture hall, a search box and a live campus map of open seats", undefined, 2880, 1800);
-const ssList = desktop("studyspot", "home-2", "Study spaces list with type, open seats, Wi-Fi and outlet filters and cards with seat plans", "Study spaces — filters, sort and seat plans");
-const ssDetail = desktop("studyspot", "space-2", "Space details: live seats, today's hours, noise level, facilities and directions beside the booking panel", "Space page — live seats, hours, facilities and the booking panel");
+const ccConfig = desktop("carbon-customs", "studio-paint", "Carbon Customs studio showing the Ferrari 458 Spider, camera controls and paint and finish swatches", "The 3D studio with paint swatches and camera controls", 1440, 900);
+export const ssHome = desktop("studyspot", "campus-map", "StudySpot homepage with a search box and a campus map showing simulated open seats in each room", undefined, 1440, 900);
+const ssList = desktop("studyspot", "study-spaces", "Study spaces cards with seat plans, open-seat counts and individual update times", "Each study space shows its own seat count and update time", 1440, 900);
+const ssDetail = desktop("studyspot", "room-seats", "Business School Atrium details with simulated seats, opening hours, facilities and the booking panel", "Room details and the booking panel", 1440, 900);
 const ppToday = phone("pawpal", "a1-today", "Today screen: Milo's day with a vertical timeline of care tasks, the morning walk up next", "Today");
 const ppWellness = phone("pawpal", "d1-wellness-overview", "Wellness overview with a 30-day weight trend and recent signals", "Wellness");
 const ppBooking = phone("pawpal", "f4-appointment", "Choosing a date and time for a bath and brush appointment", "Booking");
@@ -96,7 +96,7 @@ export const projects: Project[] = [
         kind: "list",
         label: "What is built",
         items: [
-          { term: "3D studio", text: "Configure the Ferrari 458’s paint, carbon-fibre trim, wheels and interior. Switch camera angles, toggle the lights and open the doors or bonnet. A shareable link restores the selected finishes." },
+          { term: "3D studio", text: "Configure the Ferrari 458 Spider’s paint, carbon-fibre trim, wheels and interior. Paint swatches preview each finish. Switch camera angles, toggle the lights, or open the doors and bonnet. A shareable link restores the selected finishes." },
           { term: "Showroom", text: "Browse vehicle galleries and narrow the inventory with server-side search, filters and sorting." },
           { term: "Booking", text: "Pick services, see free times per day, request a slot. The request holds a bay and stays pending until staff confirm it." },
           { term: "Custom builds", text: "Categories, budget, target date and up to five reference photos, resized in the browser before upload." },
@@ -128,7 +128,7 @@ export const projects: Project[] = [
         label: "Challenges & solutions",
         items: [
           { term: "A model without UVs", text: "The car model had no usable texture coordinates, so carbon fibre and leather are projected onto it in the shader (triplanar mapping). It also had no brake calipers; those are generated in code." },
-          { term: "Weight", text: "three.js and the model are about 700 KB. The page shows a rendered poster first and only loads the viewer after a click, keeping it off the initial bundle." },
+          { term: "Loading the viewer", text: "The studio shows a render first and loads the 3D viewer on request. If WebGL is unavailable or the viewer fails, the render stays visible and the interface explains the issue." },
           { term: "Local development", text: "No environment variables needed: the same API runs locally against PGlite, Postgres compiled to WebAssembly, and the tests use it in memory." },
           { term: "Honesty", text: "Every form says the business is a concept and nothing is sold. Sample inventory is labelled, external photos are credited on a credits page." },
         ],
@@ -162,11 +162,11 @@ export const projects: Project[] = [
     title: "StudySpot",
     discipline: "Application development",
     type: "Working prototype",
-    status: "Live demo",
+    status: "Public prototype",
     year: "2026",
     role: "Design and development, solo",
     summary:
-      "Find a free study seat on campus before walking there, and book it: live seat counts, 90-minute bookings with a QR pass, and a staff portal.",
+      "A campus seat finder with a map that shows simulated availability, a 90-minute booking flow with QR passes, and tools for staff to manage spaces.",
     theme: "paper",
     tech: [
       { group: "Front end", items: ["HTML", "CSS", "JavaScript modules", "Vite"] },
@@ -174,7 +174,7 @@ export const projects: Project[] = [
       { group: "Other", items: ["qrcode", "node:test", "Vercel (CSP headers)"] },
     ],
     links: [
-      { label: "Live demo", href: "https://studyspot-app-seven.vercel.app" },
+      { label: "Try StudySpot", href: "https://studyspot-app-seven.vercel.app" },
       { label: "Repository", href: "https://github.com/qasim-hasaan/StudySpot-App" },
     ],
     cover: ssHome,
@@ -186,7 +186,7 @@ export const projects: Project[] = [
         title: "Walking from library to library, looking for a desk.",
         body: [
           "At busy times students wander between study spaces hoping one has room, and the people who run those spaces have no simple way to say “we’re full” or “the atrium has space”.",
-          "StudySpot puts a live open-seat count on every space, lets students book a seat ahead, and gives staff a quick way to keep the numbers honest.",
+          "StudySpot brings availability, opening hours and booking into one view so students can compare spaces before they leave. Staff can manage seat counts and closures in the staff portal.",
         ],
       },
       {
@@ -196,7 +196,7 @@ export const projects: Project[] = [
           "I built StudySpot on my own: the pages, the Supabase schema and security rules, the booking logic and its tests. The work was planned as user stories on a Trello board: accounts, search and staff seat updates first, then booking and the staff portal.",
         ],
       },
-      { kind: "images", layout: "pair", shots: [ssList, desktop("studyspot", "space", "A space page with photo and the Book a seat panel with day and time choices", "Day and 90-minute slot picker")] },
+      { kind: "images", layout: "pair", shots: [ssList, desktop("studyspot", "room-booking", "The Business School Atrium page beside a booking panel with day and time choices", "Choose a day and a 90-minute slot", 1440, 900)] },
       {
         kind: "flow",
         label: "Booking flow",
@@ -213,19 +213,20 @@ export const projects: Project[] = [
         items: [
           { term: "No framework", text: "Plain HTML, CSS and JavaScript modules, one script per page, built by Vite as a multi-page site." },
           { term: "Security in the database", text: "Every sign-up is a student. Supabase row-level security refuses student writes to seat counts and spaces; only SQL can make an account staff." },
-          { term: "Live counts", text: "Seat changes reach open pages through Supabase Realtime." },
-          { term: "Tested logic", text: "Filtering, sorting, opening hours, slots and bookings are pure functions covered by 11 node:test tests, run in CI with the build." },
+          { term: "Simulated availability", text: "Each space changes by one seat at a time on its own schedule. The map, list, and room page use the same time-based calculation, so they agree across tabs and reloads." },
+          { term: "Staff updates", text: "When the staff database is configured, Supabase Realtime delivers recorded availability changes to the site." },
+          { term: "Tested logic", text: "Node tests cover filters, opening hours, bookings and the timing and capacity limits of simulated seat updates. CI runs the tests and the production build." },
           { term: "Headers", text: "A strict Content-Security-Policy and anti-framing headers on Vercel." },
         ],
       },
-      { kind: "images", layout: "phones", shots: [phone("studyspot", "home-m", "StudySpot homepage on a phone", "Home on a phone"), phone("studyspot", "space-m", "A StudySpot space page on a phone", "Space page on a phone")] },
+      { kind: "images", layout: "phones", shots: [phone("studyspot", "campus-map-mobile", "StudySpot search and the campus map on a phone", "Search and campus availability"), phone("studyspot", "room-mobile", "The Business School Atrium page on a phone", "Room page on a phone")] },
       {
         kind: "text",
         label: "Result",
-        title: "A prototype, described as one.",
+        title: "What the public prototype shows",
         body: [
-          "The live site runs in demo mode: the bookings tables have not been set up on its database, so bookings stay in that browser and slot availability is simulated. The campuses, spaces and hours are made up, and seat counts are entered by staff rather than measured by sensors.",
-          "The next step is running the bookings migration on the live database, so passes and staff changes are shared between users.",
+          "The public prototype uses fictional study spaces, opening hours and simulated availability. Bookings and QR passes are saved in the browser.",
+          "The repository includes the database migration for shared bookings and staff-managed availability.",
         ],
       },
       { kind: "images", layout: "wide", shots: [ssDetail] },
@@ -235,7 +236,7 @@ export const projects: Project[] = [
         items: [
           { term: "Put security where it can’t be skipped", text: "Hiding a button is not access control; row-level security in the database is." },
           { term: "Keep logic pure", text: "Filtering, slots and bookings as plain functions made them easy to test without a browser or a database." },
-          { term: "Say what is simulated", text: "Demo mode is explained on the site and in the README, so nobody mistakes it for a live service." },
+          { term: "Say what is simulated", text: "The site shows which seat counts are simulated and explains where it saves a booking before visitors confirm it." },
         ],
       },
     ],

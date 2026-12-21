@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ccHome, projects } from "@/content/projects";
+import { ccHome, projects, ssHome } from "@/content/projects";
 import { profile } from "@/content/profile";
 import { PrintStack, type Print } from "@/components/PrintStack";
 import { ProjectIndex } from "@/components/ProjectIndex";
@@ -10,7 +10,7 @@ import { Words } from "@/components/Reveal";
 const prints: Print[] = [
   { href: "/info", title: "Qasim", portrait: true, image: { src: "/info/qasim-portrait.webp", width: 1000, height: 1327 } },
   { href: "/work/carbon-customs", title: "Carbon Customs", image: ccHome },
-  { href: "/work/studyspot", title: "StudySpot", image: { src: "/work/studyspot/home.webp", width: 2880, height: 1800 } },
+  { href: "/work/studyspot", title: "StudySpot", image: ssHome },
   { href: "/work/pawpal", title: "PawPal", image: { src: "/work/pawpal/cover.webp", width: 1600, height: 1000 } },
 ];
 
