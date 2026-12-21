@@ -108,7 +108,7 @@ export const projects: Project[] = [
         kind: "images",
         layout: "pair",
         shots: [
-          desktop("carbon-customs", "showroom", "Showroom page headed The Collection, with a spotlighted Lamborghini Huracán", "Showroom"),
+          desktop("carbon-customs", "showroom", "Showroom page headed The Collection on one line, above category tabs, search and filters and a grid of vehicle cards", "Showroom"),
           desktop("carbon-customs", "book", "Book a service: a checklist of workshop services with descriptions", "Booking"),
         ],
       },
