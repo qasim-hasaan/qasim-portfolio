@@ -6,7 +6,7 @@ import { Digits, M } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Selected projects by Qasim Hasaan: a full-stack platform, an application prototype and university UX research.",
+  description: "Selected projects by Qasim Hasaan: a full-stack platform, an application prototype and a pet-care app.",
   alternates: { canonical: "/work" },
 };
 

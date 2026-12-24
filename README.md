@@ -62,10 +62,10 @@ Pushes to `main` deploy to production through the Vercel Git integration; other 
 
 ## Content and privacy
 
-- Every claim on the site comes from Qasim's CV, certificates, his repositories or his own description. Where they disagree the site says less: the degree is given as "Information Technology, Siam University" because the CV and Qasim's own wording differ on the designation. Projects are labelled for what they are (concept business, working prototype, unbuilt research).
+- Every claim on the site comes from Qasim's CV, certificates, his repositories or his own description. Where they disagree the site says less: the degree is given as "Information Technology, Siam University" because the CV and Qasim's own wording differ on the designation. Projects are labelled for what they are (concept business, working prototype, university project).
 - No CV, phone number or address is in this repository. Certificates are shown as web copies in `public/info/certificates/`, published at Qasim's request.
 
 ## Credits
 
-- Project screenshots are of Qasim's own projects, [Carbon Customs](https://github.com/qasim-hasaan/carbon-customs) and [StudySpot](https://github.com/qasim-hasaan/StudySpot-App). Photos and 3D assets visible inside those screenshots belong to their sources, credited in each project (Carbon Customs: its `/credits` page; StudySpot: its README).
+- Project screenshots are of Qasim's own projects, [Carbon Customs](https://github.com/qasim-hasaan/carbon-customs), [StudySpot](https://github.com/qasim-hasaan/StudySpot-App) and [PawPal](https://github.com/qasim-hasaan/PawPal). Photos and 3D assets visible inside those screenshots belong to their sources, credited in each project (Carbon Customs: its `/credits` page; StudySpot: its README; PawPal: its `ASSET_CREDITS.md`).
 - Typefaces: Archivo (Omnibus-Type), Instrument Serif (Instrument), IBM Plex Mono (IBM), all SIL Open Font License.

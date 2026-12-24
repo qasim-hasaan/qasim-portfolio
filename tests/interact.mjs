@@ -73,6 +73,8 @@ await p.goto(base, { waitUntil: "networkidle" });
 const row = p.locator(".index-row").first();
 await row.scrollIntoViewIfNeeded();
 await p.waitForTimeout(1000); // let smooth scrolling finish
+assert.equal(await p.locator(".index-thumb:visible").count(), 0, "with a mouse, images show only on hover");
+assert.equal(await p.locator(".preview-card.on").count(), 0);
 const rb = await row.boundingBox();
 await p.mouse.move(rb.x + rb.width - 15, rb.y + 10, { steps: 4 }); // near the right edge: the preview must flip inside
 await p.mouse.move(rb.x + rb.width - 10, rb.y + 12, { steps: 4 });

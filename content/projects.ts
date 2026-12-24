@@ -45,6 +45,10 @@ const ccConfig = desktop("carbon-customs", "studio-paint", "Carbon Customs studi
 export const ssHome = desktop("studyspot", "campus-map", "StudySpot homepage with a search box and a campus map showing simulated open seats in each room", undefined, 1440, 900);
 const ssList = desktop("studyspot", "study-spaces", "Study spaces cards with seat plans, open-seat counts and individual update times", "Each study space shows its own seat count and update time", 1440, 900);
 const ssDetail = desktop("studyspot", "room-seats", "Business School Atrium details with simulated seats, opening hours, facilities and the booking panel", "Room details and the booking panel", 1440, 900);
+const paToday = phone("pawpal", "app-today", "PawPal app, Today: Milo's day with one of five tasks done, a week strip and the overdue morning walk", "Today");
+const paWellness = phone("pawpal", "app-wellness", "PawPal app, Wellness: a weight trend chart ending at 28.4 kg above the health records", "Wellness");
+const paServices = phone("pawpal", "app-services", "PawPal app, Services: an upcoming bath and brush booking above a list of sample providers", "Services");
+const paMoments = phone("pawpal", "app-moments", "PawPal app, Moments: an illustrated memory of a first swim at the lake", "Moments");
 const ppToday = phone("pawpal", "a1-today", "Today screen: Milo's day with a vertical timeline of care tasks, the morning walk up next", "Today");
 const ppWellness = phone("pawpal", "d1-wellness-overview", "Wellness overview with a 30-day weight trend and recent signals", "Wellness");
 const ppBooking = phone("pawpal", "f4-appointment", "Choosing a date and time for a bath and brush appointment", "Booking");
@@ -245,33 +249,34 @@ export const projects: Project[] = [
   {
     slug: "pawpal",
     title: "PawPal",
-    discipline: "Product research & UX",
+    discipline: "Product research & app development",
     type: "Solo university project",
-    status: "Research and design concept",
+    status: "Working app, code on GitHub",
     context: "Siam University",
-    role: "Product research and UX design",
+    role: "Research, design and development, solo, with Claude Code",
     summary:
-      "A pet-care concept for busy young owners, shaped by surveys and interviews and explored through 38 high-fidelity mobile mockups.",
+      "A private pet-care planner for busy young owners. Surveys and interviews shaped 38 mockups, which became a working app that keeps its data on the device and runs offline.",
     theme: "warm",
     tech: [
       { group: "Research", items: ["Surveys", "Interviews", "Personas"] },
       { group: "Design", items: ["Design system", "Mobile mockups", "Google Stitch"] },
+      { group: "Development", items: ["Flutter web", "Dart", "JavaScript modules", "Service worker", "IndexedDB"] },
     ],
-    links: [],
+    links: [{ label: "Repository", href: "https://github.com/qasim-hasaan/PawPal" }],
     cover: {
-      src: "/work/pawpal/cover.webp",
-      alt: "Five PawPal mockup screens: welcome, today's care timeline, wellness weight trend, community feed and a pet groomer's page",
+      src: "/work/pawpal/app-cover.webp",
+      alt: "Five screens of the PawPal app: moments, wellness weight trend, today's care plan, services and Milo's profile",
       width: 1600,
       height: 1000,
     },
-    feature: [ppToday, ppWellness, ppBooking, ppRoutine],
+    feature: [paToday, paWellness, paServices, paMoments],
     sections: [
       {
         kind: "text",
         label: "The problem",
         title: "Looking after a pet’s health, in one place.",
         body: [
-          "PawPal is a concept for managing a pet’s health, wellbeing and everyday care. I started by researching what pet owners and professionals need from a care app.",
+          "PawPal helps owners manage a pet’s health, wellbeing and everyday care. I started by researching what pet owners and professionals need from a care app.",
           "The brief was to combine a pet journal and a daily planner for owners in their twenties who treat their pets as family.",
         ],
       },
@@ -288,7 +293,7 @@ export const projects: Project[] = [
         kind: "text",
         label: "My role",
         body: [
-          "I took PawPal from research through design. I conducted surveys and interviews, developed personas, planned the product flows and created the design system and mobile mockups with Google Stitch.",
+          "I took PawPal from research through design. I conducted surveys and interviews, developed personas, planned the product flows and created the design system and mobile mockups with Google Stitch. I then built the app, working with Claude Code as an AI pair programmer.",
         ],
       },
       {
@@ -298,7 +303,7 @@ export const projects: Project[] = [
           { term: "Requirements", text: "Research into pet-care requirements: what managing a pet’s health and wellbeing needs to cover." },
           { term: "Personas", text: "User personas developed from the research, explored through two ownership scenarios: a cat and a husky." },
           { term: "Design system", text: "Warm ivory ground, deep pine for actions, pale mint, apricot and lilac to tell categories apart; Fraunces with DM Sans. A curved leash line runs through the logo and becomes the timeline of the day’s tasks." },
-          { term: "38 screens", text: "Eight flows: today, onboarding, reminders, wellness and records, community, booking local services, account, and system states such as offline, errors and loading." },
+          { term: "38 mockups", text: "Eight flows: today, onboarding, reminders, wellness and records, community, booking local services, account, and system states such as offline, errors and loading." },
         ],
       },
       {
@@ -322,11 +327,24 @@ export const projects: Project[] = [
         shots: [ppWellness, phone("pawpal", "d3-records", "Records list of vet visits, vaccinations and medications", "Records"), phone("pawpal", "f2-results", "Grooming results near the user with prices and next free times", "Services"), ppBooking],
       },
       {
+        kind: "list",
+        label: "From screens to app",
+        title: "Two versions, one set of data.",
+        items: [
+          { term: "Web app", text: "Plain JavaScript modules with no framework, no build step and no dependencies. It installs from the browser and works offline after the first visit." },
+          { term: "Flutter app", text: "Flutter for the web. It adds services and bookings, tagged moments, health documents and a weekly summary, with spring-based motion that turns off when reduced motion is on." },
+          { term: "Private by design", text: "No account, server or analytics. Records stay in the browser, and both versions read the same backup file." },
+          { term: "Reminders", text: "Repeat daily, on chosen weekdays, every few days or monthly. Change one occurrence, the later ones or the whole series." },
+          { term: "Data safety", text: "Every save is validated first. If stored data can’t be read, a recovery screen opens and nothing is overwritten." },
+        ],
+      },
+      { kind: "images", layout: "strip", shots: [paToday, paWellness, paServices, paMoments] },
+      {
         kind: "text",
         label: "Result",
         body: [
-          "The mockups and their design system were produced with Google Stitch, an AI design tool, and shaped by the research. Pet photos, names and businesses in them are placeholders.",
-          "PawPal is not a working app: bookings, payments and notifications exist only as screens.",
+          "The app covers daily care, wellness records, moments and bookings. Its automated tests, 27 for the web version and 50 for the Flutter version, all pass.",
+          "Some limits remain. Bookings are the owner’s own records and are not sent to a business, reminders only appear while the app is open, and it has been tested in desktop Chrome with emulated phone screens, not on real phones. Milo and the providers shown are sample data. The mockups were made with Google Stitch, an AI design tool.",
         ],
       },
       {
@@ -335,6 +353,7 @@ export const projects: Project[] = [
         items: [
           { term: "Questions before screens", text: "Surveys and interviews decided what the app should cover before anyone drew a layout." },
           { term: "Make room for interruptions", text: "Snoozing a reminder lets owners adjust the day without losing track of a care task." },
+          { term: "Offline changes the design", text: "Without a server, the community feed became private moments, and bookings became a list the owner keeps." },
         ],
       },
     ],

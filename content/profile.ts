@@ -64,6 +64,7 @@ export const skills: { group: string; items: Skill[] }[] = [
       { name: "React", projects: ["carbon-customs"] },
       { name: "three.js / WebGL", projects: ["carbon-customs"] },
       { name: "Next.js", source: "this site" },
+      { name: "Flutter & Dart", projects: ["pawpal"] },
     ],
   },
   {
@@ -77,7 +78,7 @@ export const skills: { group: string; items: Skill[] }[] = [
   {
     group: "Programming languages",
     items: [
-      { name: "TypeScript & JavaScript", projects: ["carbon-customs", "studyspot"] },
+      { name: "TypeScript & JavaScript", projects: ["carbon-customs", "studyspot", "pawpal"] },
       { name: "Python, object-oriented programming", source: "coursework" },
       { name: "C#", source: "coursework" },
     ],
@@ -95,7 +96,7 @@ export const skills: { group: string; items: Skill[] }[] = [
     items: [
       { name: "Git, GitHub & Vercel", projects: ["carbon-customs", "studyspot"] },
       { name: "Testing: node:test, Playwright, axe", projects: ["carbon-customs", "studyspot"] },
-      { name: "Claude Code (AI-assisted development)", projects: ["carbon-customs"] },
+      { name: "Claude Code (AI-assisted development)", projects: ["carbon-customs", "pawpal"] },
       { name: "Docker, networking fundamentals", source: "coursework" },
     ],
   },

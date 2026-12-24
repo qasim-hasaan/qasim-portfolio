@@ -798,6 +798,18 @@ button {
     transform: translateX(4px);
   }
 }
+/* with a mouse the image only shows in the hover preview */
+@media (hover: hover) and (min-width: 1024px) {
+  .index-row {
+    padding-block: var(--s5);
+  }
+  .index-thumb {
+    display: none;
+  }
+  .index-title {
+    grid-column: 1 / 8;
+  }
+}
 .index-preview {
   position: fixed;
   top: 0;
