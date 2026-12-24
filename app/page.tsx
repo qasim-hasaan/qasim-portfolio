@@ -83,7 +83,7 @@ export default function Home() {
           <p>
             I’m studying Information Technology at Siam University. Most of what I learn starts with that curiosity: so
             far it has led to a full-stack platform with a real-time 3D configurator, a seat-booking prototype, and
-            user research for a pet-care app with a university team.
+            user research for a pet-care app.
           </p>
           <p>
             Before university I prepared for the GED on my own, largely with Khan Academy, and later taught English and

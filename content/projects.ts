@@ -62,7 +62,7 @@ export const projects: Project[] = [
     type: "Personal project",
     status: "Live platform for a concept automotive business",
     year: "2026",
-    role: "Design and development, solo, with Claude Code",
+    role: "Design and development, with Claude Code",
     summary:
       "A showroom and workshop platform for a concept automotive business, with a real-time Ferrari 458 configurator, service booking and a staff dashboard.",
     theme: "dark",
@@ -92,7 +92,7 @@ export const projects: Project[] = [
         kind: "text",
         label: "My role",
         body: [
-          "I built Carbon Customs on my own: design, front end, API, database, tests and deployment, working with Claude Code as an AI pair programmer. The repository’s CLAUDE.md is the working brief: content rules, design tokens, image and motion conventions, and the checks that must pass before a change is done.",
+          "I built Carbon Customs end to end: design, front end, API, database, tests and deployment, working with Claude Code as an AI pair programmer. The repository’s CLAUDE.md is the working brief: content rules, design tokens, image and motion conventions, and the checks that must pass before a change is done.",
         ],
       },
       { kind: "images", layout: "wide", shots: [ccConfig] },
@@ -169,7 +169,7 @@ export const projects: Project[] = [
     type: "Working prototype",
     status: "Public prototype",
     year: "2026",
-    role: "Design and development, solo",
+    role: "Design and development",
     summary:
       "A campus seat finder with a map that shows simulated availability, a 90-minute booking flow with QR passes, and tools for staff to manage spaces.",
     theme: "paper",
@@ -198,7 +198,7 @@ export const projects: Project[] = [
         kind: "text",
         label: "My role",
         body: [
-          "I built StudySpot on my own: the pages, the Supabase schema and security rules, the booking logic and its tests. The work was planned as user stories on a Trello board: accounts, search and staff seat updates first, then booking and the staff portal.",
+          "I built StudySpot end to end: the pages, the Supabase schema and security rules, the booking logic and its tests. The work was planned as user stories on a Trello board: accounts, search and staff seat updates first, then booking and the staff portal.",
         ],
       },
       { kind: "images", layout: "pair", shots: [ssList, desktop("studyspot", "room-booking", "The Business School Atrium page beside a booking panel with day and time choices", "Choose a day and a 90-minute slot", 1440, 900)] },
@@ -250,10 +250,10 @@ export const projects: Project[] = [
     slug: "pawpal",
     title: "PawPal",
     discipline: "Product research & app development",
-    type: "Solo university project",
+    type: "University project",
     status: "Working app, code on GitHub",
     context: "Siam University",
-    role: "Research, design and development, solo, with Claude Code",
+    role: "Research, design and development, with Claude Code",
     summary:
       "A private pet-care planner for busy young owners. Surveys and interviews shaped 38 mockups, which became a working app that keeps its data on the device and runs offline.",
     theme: "warm",
